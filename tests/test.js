@@ -52,6 +52,8 @@ assert.strictEqual(pure.formatInflation(pure.menkoCount(97, 2)), "100垓");
 assert.strictEqual(pure.formatInflation(10000), "1万");
 assert.strictEqual(pure.formatInflation(123400000), "1.23億");
 assert.strictEqual(pure.formatInflation(1e16), "1京");
+assert.strictEqual(pure.formatInflation(99999999), "1億");
+assert.strictEqual(pure.formatInflation(999999999999), "1兆");
 
 const d71 = pure.damageFor(71, 0, false) + pure.damageFor(71, 1, false) + pure.damageFor(71, 2, false);
 const d65 = pure.damageFor(65, 0, false) + pure.damageFor(65, 1, false) + pure.damageFor(65, 2, false);
@@ -245,8 +247,19 @@ assert.strictEqual(
   null
 );
 
-// Throw 1: S+ (98) -> combo=1, HP bar synced at hitDelay, CPU flips, flash.go & kakutei cleaned up
+// Slam direction filter
+assert.strictEqual(dom.api.isValidSlamSample({ acceleration: { x: 25, y: 2, z: 2 } }), false);
+assert.strictEqual(dom.api.isValidSlamSample({ acceleration: { x: 1, y: 22, z: 2 } }), false);
+assert.strictEqual(dom.api.isValidSlamSample({ acceleration: { x: 2, y: -24, z: -12 } }), true);
+
+// Modal open blocks doThrow
+dom.el("helpOverlay").style.display = "flex";
+assert.strictEqual(dom.api.doThrow(90, "sensor", 40), false);
+dom.el("helpOverlay").style.display = "none";
+
+// Throw 1: S+ (98) -> combo=1, HP bar synced at hitDelay, CPU flips, flash.go & kakutei cleaned up, sensor disarmed
 assert.strictEqual(dom.api.doThrow(98, "sensor", 44), true);
+assert.strictEqual(dom.api.sensorArmed, false);
 assert.strictEqual(dom.api.state.combo, 1);
 assert.strictEqual(dom.el("cpuHpFill").style.width, "100%");
 dom.advanceBy(320);
@@ -257,16 +270,40 @@ assert.strictEqual(dom.api.state.phase, "idle");
 assert.strictEqual(dom.el("flash").classList.contains("go"), false);
 assert.strictEqual(dom.el("kakutei").style.display, "none");
 
-// Throw 2 & 3 -> combo increases, WIN unlocks "moon" boss and awards medals
+// Sensor re-arm requires calm samples (emaA < 6)
+dom.el("sensorBtn").dispatch("click", {});
+dom.advanceBy(700);
+assert.strictEqual(dom.api.sensorOn, true);
+// Manually test disarm -> 3 quiet samples re-arm
 assert.strictEqual(dom.api.doThrow(95, "sensor", 42), true);
 assert.strictEqual(dom.api.state.combo, 2);
+assert.strictEqual(dom.api.sensorArmed, false);
 dom.advanceBy(1400);
+// Still disarmed if shaking
+dom.api.onMotion({ acceleration: { x: 0, y: -20, z: 0 } });
+assert.strictEqual(dom.api.sensorArmed, false);
+// 3+ quiet samples re-arm
+for (let i = 0; i < 6; i++) dom.api.onMotion({ acceleration: { x: 0, y: -0.5, z: 0 } });
+assert.strictEqual(dom.api.sensorArmed, true);
+
+// Throw 3 -> KO disables CM button & WIN unlocks "moon" boss
 assert.strictEqual(dom.api.doThrow(99, "sensor", 45), true);
 assert.strictEqual(dom.api.state.combo, 3);
 dom.advanceBy(1400);
 assert.strictEqual(dom.api.state.phase, "finished");
+assert.strictEqual(dom.el("adBtn").disabled, true);
 assert(dom.api.profile.unlockedBoss.includes("moon"), "Winning vs star should unlock moon boss");
 assert(dom.api.profile.medals > 100, "Winning should award medals");
+
+// Post-KO before throw 3 also disables CM button
+dom.api.reset();
+assert.strictEqual(dom.api.doThrow(100, "sensor", 45), true);
+dom.advanceBy(1400);
+dom.api.state.boost = true;
+assert.strictEqual(dom.api.doThrow(100, "sensor", 45), true);
+dom.advanceBy(1400);
+assert(dom.api.state.score >= 1000000);
+assert.strictEqual(dom.el("adBtn").disabled, true, "CM button must be disabled after KO");
 
 // Gacha deducts medals and updates owned items
 const beforeMedals = dom.api.profile.medals;
@@ -278,5 +315,6 @@ dom.api.reset();
 assert.strictEqual(dom.api.timers.size, 0);
 assert.strictEqual(dom.api.state.phase, "idle");
 assert.strictEqual(dom.api.state.combo, 0);
+assert.strictEqual(dom.api.sensorArmed, true);
 
 console.log("All unit and DOM-stub tests passed!");
