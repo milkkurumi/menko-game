@@ -72,7 +72,6 @@ h1 small{display:block;font-size:9px;letter-spacing:.22em;color:var(--muted);fon
 button{width:100%;border:0;border-radius:13px;padding:13px 12px;font-size:15px;font-weight:900;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 rgba(0,0,0,.45);font-family:inherit}
 button:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.45)}
 button:disabled{opacity:.42;cursor:not-allowed}
-#throwBtn{background:linear-gradient(180deg,#fde047,#f59e0b);color:#2b1102;font-size:17px;padding:16px 12px;border:2px solid #fef08a}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 #sensorBtn{background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;font-size:13px}
 #adBtn{background:linear-gradient(180deg,#f472b6,#db2777);color:#fff;font-size:13px}
@@ -133,11 +132,10 @@ button.secondary{background:#f8fafc;color:#0f172a}button.dark{background:#09090b
 <div id="cutin"></div>
 </div>
 
-<div class="gaugeArea"><div class="gauge"><div id="powerFill"></div></div><div id="powerText">センサーONで振り下ろす／長押しで溜めて離す</div></div>
+<div class="gaugeArea"><div class="gauge"><div id="powerFill"></div></div><div id="powerText">センサーONでスマホを振り下ろす</div></div>
 
 <div class="controls"><div class="btns">
-<button id="throwBtn" type="button">👆 長押しで溜めて離す！</button>
-<div class="row"><button id="sensorBtn" type="button">📱 センサーON</button><button id="adBtn" type="button">📺 CMで1.5倍 (5秒)</button></div>
+<div class="row"><button id="sensorBtn" type="button">📱 センサーOFF</button><button id="adBtn" type="button">📺 CMで1.5倍 (5秒)</button></div>
 </div><p class="safety">⚠ ストラップ必須！スマホを投げないで、しっかり握って振ってね</p></div>
 </div>
 
@@ -149,11 +147,11 @@ button.secondary{background:#f8fafc;color:#0f172a}button.dark{background:#09090b
 
 <div class="overlay" id="helpOverlay"><div class="sheet"><h2>遊び方</h2>
 <p>・3投でCPU星メンコのHP 1,000,000を削り切ればWIN！<br>
-・センサーONにしてスマホを振り下ろすか、ボタン長押しで溜めて離して叩く。長押しは威力80から急上昇し、100で最大のまま維持される（ゲージ右端の金色ラインが97+ゾーン）。<br>
+・センサーONにしてスマホを振り下ろして叩く。操作はセンサーのみ（ボタン・キーでの代替操作なし）。センサーボタンでいつでもOFFにできる。ゲージ右端の金色ラインが97+ゾーン。<br>
 ・威力97+で最高ランクSSS+。枚数は投げるたび×1→×100→×10000にインフレ！<br>
 ・CMはPR・アフィリエイトリンクを含みます。完走すると次の1投のダメージが1.5倍。各投の前に1回まで。リンクをクリックしなくても5秒で報酬がもらえます（クリック強制なし）。価格・セール条件は遷移先ページでご確認ください。<br>
 ・⚠ ストラップ必須！スマホを投げないでください。周りに人がいない場所で、しっかり握って振ってください。<br>
-・センサーはHTTPS環境で動作します。使えない端末では長押しで遊べます。</p>
+・センサーはHTTPS環境のスマホで動作します。センサー非対応端末（PC等）では遊べません。</p>
 <button id="helpClose" type="button" class="secondary">閉じる</button></div></div>
 
 <!-- CM枠: アフィリエイトリンク（note/BOOTH経由、直接Amazonリンクなし）。クリックは任意、完走報酬はクリック有無で変わらない -->
@@ -194,9 +192,6 @@ function gFromA(aPeak){return Math.round(aPeak/9.80665*10)/10;}
 const UNITS=[[1e68,"無量大数"],[1e64,"不可思議"],[1e60,"那由多"],[1e56,"阿僧祇"],[1e52,"恒河沙"],[1e48,"極"],[1e44,"載"],[1e40,"正"],[1e36,"澗"],[1e32,"溝"],[1e28,"穣"],[1e24,"秭"],[1e20,"垓"],[1e16,"京"],[1e12,"兆"],[1e8,"億"],[1e4,"万"]];
 function formatNum(n){return Math.round(n).toLocaleString("ja-JP");}
 function formatInflation(n){for(const[v,l]of UNITS){if(n>=v)return (n/v).toFixed(2).replace(/\.00$/,"")+l;}return formatNum(n);}
-/* 長押し区分線形: 上昇0→80:800ms,80→95:75ms,95→100:15ms(計890ms)。100到達後は最大維持(往復廃止) */
-function chargeUpPower(t){if(t<=800)return t/10;if(t<=875)return 80+(t-800)/5;return 95+(t-875)/3;}
-function chargePowerAt(ms){return chargeUpPower(Math.min(Math.max(ms,0),890));}
 const AD_CREATIVES=[
  {t:"飲むだけで腕が3本！？<br>インフレドリンクDX",b:"※効果には個人差しかありません",label:"ジョジョ1〜40巻 各100円・合計4,000円を見る（note）",url:"https://note.com/tamanegi_tomato/n/nfdd4c0bb1d95"},
  {t:"貼るだけで威力100！？<br>ドパガキ湿布",b:"※貼った場所がスースーするだけです",label:"AIエージェント復旧プロンプト3本 ¥300（note有料記事）",url:"https://note.com/tamanegi_tomato/n/nac16a51bbf04"},
@@ -216,7 +211,7 @@ function every(fn,ms){const id=setInterval(fn,ms);timers.add(id);return id;}
 function clearTimer(id){clearTimeout(id);clearInterval(id);timers.delete(id);}
 function clearAllTimers(){for(const id of[...timers])clearTimer(id);}
 
-let state, chargeStart=null, chargeTimer=null, chargePointerId=null, peakTimer=null, peakA=0, peakSamples=0, emaA=null, sensorOn=false, sensorOnAt=0, motionRegistered=false, lastAdIdx=-1, adTimer=null, adResetLast=null, audioCtx=null, countTimer=null;
+let state, peakTimer=null, peakA=0, peakSamples=0, emaA=null, sensorOn=false, sensorOnAt=0, motionRegistered=false, lastAdIdx=-1, adTimer=null, adResetLast=null, audioCtx=null, countTimer=null;
 function blurActive(){try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}catch(e){}}
 function freshState(){return{phase:"idle",throwIndex:0,score:0,boost:false,adUsed:[false,false,false],adCount:0,results:[],crackLevel:0};}
 state=freshState();
@@ -237,7 +232,6 @@ function updateHud(){
  const canAd=state.phase==="idle"&&state.throwIndex<3&&!state.boost&&!state.adUsed[state.throwIndex];
  $("adBtn").disabled=!canAd;
  $("adBtn").textContent=state.boost?"📺 1.5倍適用中！":"📺 CMで1.5倍 (5秒)";
- $("throwBtn").disabled=!(state.phase==="idle"||state.phase==="charging");
  for(let i=0;i<3;i++)$("res"+i).classList.toggle("active",i===state.throwIndex&&state.throwIndex<3);
  /* リーチ: 3投目、または次投最大で倒せる状態 */
  const reach=$("reach");
@@ -256,7 +250,7 @@ function lampsFx(){document.querySelectorAll(".lamp").forEach((l,i)=>{later(()=>
 function particles(tier){const n=[0,4,10,18,28,34,40][tier];const colors=["#f472b6","#facc15","#38bdf8","#a3e635","#e879f9","#fb923c"];for(let i=0;i<n;i++){const el=document.createElement("div");el.className="particle";el.textContent=i%4===0?"💴":i%4===1?"★":i%4===2?"面":"⚡";el.style.left="50%";el.style.top="48%";el.style.background=colors[i%colors.length];el.style.setProperty("--x",(Math.random()*320-160)+"px");el.style.setProperty("--y",(Math.random()*-230-25)+"px");$("stage").appendChild(el);later(()=>el.remove(),980);}}
 
 function doThrow(rawPower,source,aPeak){
- if(state.phase!=="idle"&&state.phase!=="charging")return false;
+ if(state.phase!=="idle")return false;
  if(state.throwIndex>=3)return false;
  state.phase="throwing";ensureAudio();
  const idx=state.throwIndex,power=clamp(Math.round(rawPower),12,100),tier=tierFor(power),rank=rankFor(power);
@@ -320,7 +314,7 @@ function finish(){
  if(win)playKyuin();
 }
 function reset(){
- clearAllTimers();countTimer=null;chargeTimer=null;peakTimer=null;chargeStart=null;peakA=0;peakSamples=0;adTimer=null;
+ clearAllTimers();countTimer=null;peakTimer=null;peakA=0;peakSamples=0;emaA=null;adTimer=null;
  const keepSensor=sensorOn;state=freshState();sensorOn=keepSensor;
  clearCracks();
  [0,1,2].forEach(i=>$("res"+i).classList.remove("gold","rainbow","active"));$("res0").classList.add("active");
@@ -328,7 +322,7 @@ function reset(){
  $("rank").textContent="";$("damage").textContent="";$("kakutei").style.display="none";$("cutin").style.display="none";$("reach").style.display="none";
  $("copyBtn").textContent="シェア用テキストをコピー";
  $("player").classList.remove("slam");$("cpu").classList.remove("fly","flySmall");
- setPower(0);$("powerText").textContent="センサーONで振り下ろす／長押しで溜めて離す";updateHud();
+ setPower(0);$("powerText").textContent=sensorOn?"スマホをしっかり握って振り下ろせ！":"センサーONでスマホを振り下ろす";updateHud();
 }
 
 /* CM */
@@ -370,6 +364,7 @@ function rawAccel(e){
  return Math.max(0,mag-9.8); /* 自由落下時の負値でEMAピークが削れるのを防ぐ */
 }
 function onMotion(e){
+ if(!sensorOn)return;
  const raw=rawAccel(e);if(raw===null)return;
  emaA=ema(emaA,raw,0.6);
  if(DEBUG)$("debug").textContent="raw="+raw.toFixed(1)+" a="+emaA.toFixed(1)+" a_peak="+peakA.toFixed(1)+" power="+powerFromA(Math.max(emaA,18))+" phase="+state.phase;
@@ -390,67 +385,32 @@ function sensorSupported(){return typeof DeviceMotionEvent!=="undefined"&&("onto
 if(!sensorSupported()){$("sensorBtn").textContent="📱 センサー非対応";$("sensorBtn").disabled=true;}
 $("sensorBtn").addEventListener("click",()=>{
  ensureAudio();blurActive();
+ if(sensorOn){ /* 手動OFF (Issue#3): 検出停止・ピーク破棄、再ON可 */
+   sensorOn=false;emaA=null;peakA=0;peakSamples=0;
+   if(peakTimer){clearTimer(peakTimer);peakTimer=null;}
+   $("sensorBtn").textContent="📱 センサーOFF";setPower(0);
+   $("powerText").textContent="センサーOFF中。ONにして振り下ろす";return;
+ }
  const enable=()=>{
    if(!motionRegistered){window.addEventListener("devicemotion",onMotion);motionRegistered=true;}
    sensorOn=true;sensorOnAt=Date.now();emaA=null;
-   $("sensorBtn").textContent="✅ センサーON";$("sensorBtn").disabled=true;
+   $("sensorBtn").textContent="✅ センサーON（タップでOFF）";
    $("powerText").textContent="スマホをしっかり握って振り下ろせ！";
  };
  if(typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission==="function"){
-   DeviceMotionEvent.requestPermission().then(r=>{if(r==="granted")enable();else{$("sensorBtn").textContent="📱 センサー許可なし";$("sensorBtn").disabled=true;$("powerText").textContent="センサー許可が拒否されました。長押しで遊べます。";}}).catch(()=>{$("powerText").textContent="センサー許可に失敗。長押しで遊べます。";});
+   DeviceMotionEvent.requestPermission().then(r=>{if(r==="granted")enable();else{$("sensorBtn").textContent="📱 センサー許可なし";$("sensorBtn").disabled=true;$("powerText").textContent="センサー許可が拒否されました。ブラウザ設定で許可してください。";}}).catch(()=>{$("powerText").textContent="センサー許可に失敗しました。";});
  }else if(sensorSupported()){enable();}
- else{$("sensorBtn").textContent="📱 センサー非対応";$("sensorBtn").disabled=true;$("powerText").textContent="この端末はセンサー非対応です。長押しで遊べます。";}
+ else{$("sensorBtn").textContent="📱 センサー非対応";$("sensorBtn").disabled=true;$("powerText").textContent="この端末はセンサー非対応です。スマホで開いてください。";}
 });
 
-/* 長押しチャージ */
-function chargeBegin(e){
- if(e&&e.cancelable)e.preventDefault();
- if(state.phase!=="idle")return;
- ensureAudio();state.phase="charging";chargeStart=Date.now();updateHud();
- chargePointerId=(e&&e.pointerId!==undefined)?e.pointerId:null;
- if(chargePointerId!==null){try{throwBtn.setPointerCapture(chargePointerId);}catch(err){}}
- chargeTimer=every(()=>{setPower(chargePowerAt(Date.now()-chargeStart));},16);
-}
-function chargeEnd(e){
- if(state.phase!=="charging"||chargeStart===null)return;
- if(e&&e.pointerId!==undefined&&chargePointerId!==null&&e.pointerId!==chargePointerId)return;
- if(chargeTimer)clearTimer(chargeTimer);chargeTimer=null;chargePointerId=null;
- const p=chargePowerAt(Date.now()-chargeStart);chargeStart=null;
- blurActive();
- doThrow(Math.max(12,p),"charge",null);
-}
-function chargeCancel(){
- if(state.phase!=="charging")return;
- if(chargeTimer)clearTimer(chargeTimer);chargeTimer=null;chargeStart=null;chargePointerId=null;
- state.phase="idle";setPower(0);$("powerText").textContent="チャージ取消";blurActive();updateHud();
-}
-const throwBtn=$("throwBtn");
-throwBtn.addEventListener("pointerdown",chargeBegin);
-throwBtn.addEventListener("pointerup",chargeEnd);
-throwBtn.addEventListener("pointercancel",chargeCancel);
-throwBtn.addEventListener("lostpointercapture",()=>{if(state.phase==="charging")chargeCancel();});
-throwBtn.addEventListener("contextmenu",e=>e.preventDefault());
-window.addEventListener("blur",chargeCancel);
-document.addEventListener("visibilitychange",()=>{if(document.hidden)chargeCancel();else if(adResetLast)adResetLast();});
-window.addEventListener("keydown",e=>{
- if(e.code!=="Space"||e.repeat)return;
- const t=e.target;
- if(t&&(t.closest&&t.closest("button,textarea,input,a")))return;
- e.preventDefault();chargeBegin();
-});
-window.addEventListener("keyup",e=>{
- if(e.code!=="Space")return;
- const t=e.target;
- if(t&&(t.closest&&t.closest("button,textarea,input,a")))return;
- e.preventDefault();chargeEnd();
-});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&adResetLast)adResetLast();});
 
 $("helpBtn").addEventListener("click",()=>{$("helpOverlay").style.display="flex";blurActive();});
 $("helpClose").addEventListener("click",()=>{$("helpOverlay").style.display="none";blurActive();});
 $("copyBtn").addEventListener("click",()=>{
  const t=$("shareText");
  const ok=()=>{$("copyBtn").textContent="コピーしました！";};
- const ng=()=>{$("copyBtn").textContent="コピー失敗…長押しで選択してね";};
+ const ng=()=>{$("copyBtn").textContent="コピー失敗…テキストを選択してね";};
  const fallback=()=>{try{t.select();document.execCommand("copy")?ok():ng();}catch(e){ng();}};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(ok).catch(fallback);
  else fallback();
@@ -459,7 +419,7 @@ $("xShareBtn").addEventListener("click",()=>{window.open("https://twitter.com/in
 $("retryBtn").addEventListener("click",()=>{reset();blurActive();});
 updateHud();
 /* テスト用公開 */
-window.__MENKO__={get state(){return state;},doThrow,reset,timers,powerFromA,rankFor,tierFor,damageFor,menkoCount,formatInflation,chargePowerAt,rawAccel,sensorSupported};
+window.__MENKO__={get state(){return state;},get sensorOn(){return sensorOn;},doThrow,reset,timers,powerFromA,rankFor,tierFor,damageFor,menkoCount,formatInflation,rawAccel,sensorSupported};
 }
 </script>
 </body>
