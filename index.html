@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>メンコ対決 インフレドパガキリミックス</title>
+<meta name="description" content="スマホを振り下ろしてメンコを叩きつけろ！3投でCPU星メンコHP100万を削り切るインフレ対決。">
+<meta property="og:title" content="メンコ対決 インフレドパガキリミックス">
+<meta property="og:description" content="スマホを振り下ろしてメンコを叩きつけろ！3投でHP100万を削り切れ。CMを見ると強くなる。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://moco-museai.github.io/menko-game/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#14070c;--panel:#241019;--line:#6e3144;--gold:#f5c542;--gold2:#b45309;--red:#e63946;--cream:#fff3d6;--muted:#c9a7b4;--cyan:#38bdf8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--cream);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif}
+body{min-height:100dvh;background:radial-gradient(circle at 50% -8%,#5b1a30 0,transparent 52%),radial-gradient(circle at 95% 95%,#3d1c04 0,transparent 45%),var(--bg)}
+textarea{user-select:text;-webkit-user-select:text}
+.wrap{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{margin:0;font-size:17px;font-weight:900;letter-spacing:.02em;color:var(--gold);text-shadow:0 2px 0 #450a0a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h1 small{display:block;font-size:9px;letter-spacing:.22em;color:var(--muted);font-weight:800}
+#helpBtn{width:auto;padding:7px 12px;font-size:12px;background:#2c1520;color:var(--cream);border:2px solid var(--line);border-radius:999px;box-shadow:none}
+.hud{display:grid;grid-template-columns:.8fr 1.6fr .8fr;gap:6px;margin:8px 0 6px}
+.card{background:linear-gradient(180deg,#2c1520,#190b12);border:2px solid var(--line);border-radius:10px;padding:5px 4px;text-align:center;box-shadow:inset 0 1px 0 #ffffff1a}
+.card span{display:block;font-size:10px;color:var(--muted);font-weight:800}
+.card b{display:block;font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.score b{color:var(--gold);font-size:24px}
+.pachi{display:flex;align-items:center;gap:8px;background:#180a10;border:2px solid #4c1d31;border-radius:999px;padding:5px 10px;margin-bottom:8px}
+.lamps{display:flex;gap:5px;flex:1}.lamp{flex:1;height:10px;border-radius:999px;background:#3b121f;transition:background .08s,box-shadow .08s}
+.lamp.on{background:#fef08a;box-shadow:0 0 10px #facc15}.lamp.red.on{background:#fb7185;box-shadow:0 0 10px #f43f5e}
+.reserves{display:flex;gap:5px}.reserve{width:24px;height:24px;border-radius:50%;background:#334155;border:2px solid #94a3b8;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#e2e8f0}
+.reserve.active{border-color:#fde047;color:#fef08a;transform:scale(1.12)}
+.reserve.gold{background:linear-gradient(135deg,#fef08a,#d97706);border-color:#fff;color:#451a03;box-shadow:0 0 10px #f59e0b}
+.reserve.rainbow{background:conic-gradient(#ef4444,#facc15,#22c55e,#06b6d4,#6366f1,#ec4899,#ef4444);border-color:#fff;color:#fff;text-shadow:0 1px 2px #000;box-shadow:0 0 12px #f472b6}
+.stage{position:relative;flex:1;min-height:320px;border-radius:18px;overflow:hidden;border:3px solid #d97706;box-shadow:inset 0 0 0 2px #451a03,0 10px 28px #000a;background:radial-gradient(ellipse at 50% 62%,rgba(255,237,213,.20) 0 34%,transparent 35%),repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 1px,transparent 1px 16px),repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 2px,transparent 2px 46px),radial-gradient(circle at 50% 42%,#b45309 0,#7c2d12 55%,#381204 100%)}
+.stage::before{content:"";position:absolute;inset:10px;border-radius:12px;border:2px dashed rgba(254,240,138,.30);pointer-events:none}
+.stage.shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97)}
+.stage.shakeBig{animation:shakeBig .55s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{15%{transform:translate(-6px,4px) rotate(-1deg)}30%{transform:translate(6px,-4px) rotate(1deg)}50%{transform:translate(-4px,-2px)}70%{transform:translate(4px,2px)}}
+@keyframes shakeBig{12%{transform:translate(-13px,9px) rotate(-2deg)}28%{transform:translate(13px,-9px) rotate(2deg)}45%{transform:translate(-10px,-6px) rotate(-1.4deg)}62%{transform:translate(10px,6px) rotate(1.4deg)}82%{transform:translate(-4px,2px)}}
+.cpuHp{position:absolute;top:10px;left:12px;right:12px;z-index:5;background:rgba(10,5,8,.74);border:1px solid #ffffff2a;border-radius:999px;padding:5px 10px;display:flex;align-items:center;gap:8px;font-size:10px;font-weight:900}
+.cpuHpBar{flex:1;height:9px;background:#27272a;border-radius:999px;overflow:hidden}
+#cpuHpFill{height:100%;width:100%;background:linear-gradient(90deg,#ef4444,#f59e0b);transition:width .4s ease-out}
+.menko{position:absolute;width:128px;height:128px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;border:6px solid #fff7ed;box-shadow:0 14px 26px rgba(0,0,0,.6),inset 0 0 0 3px rgba(0,0,0,.22),inset 0 -14px 24px rgba(0,0,0,.28),inset 0 10px 18px rgba(255,255,255,.35);transition:transform .5s cubic-bezier(.18,1.55,.35,1),top .5s cubic-bezier(.18,1.55,.35,1),bottom .5s cubic-bezier(.18,1.55,.35,1),opacity .35s}
+.menko span{font-size:12px;text-shadow:0 1px 2px rgba(0,0,0,.55);margin-top:1px}
+#cpu{left:50%;top:52px;transform:translateX(-50%) rotate(-5deg);background:radial-gradient(circle at 32% 26%,#fef08a,#f97316 48%,#991b1b 90%);color:#fff7ed;z-index:2}
+#player{left:50%;bottom:18px;transform:translateX(-50%) rotate(4deg);background:radial-gradient(circle at 32% 26%,#e0f2fe,#0ea5e9 46%,#1e3a8a 90%);color:#fff;z-index:3}
+#player.slam{bottom:calc(50% - 40px);transform:translateX(-50%) scale(1.24) rotate(360deg)}
+#cpu.flySmall{top:20px;transform:translateX(-10%) rotate(180deg) scale(.9)}
+#cpu.fly{top:-100px;transform:translateX(130px) rotate(760deg) scale(.5);opacity:.12}
+.lines{position:absolute;inset:-45%;opacity:0;pointer-events:none;z-index:4;background:repeating-conic-gradient(from 0deg at 50% 50%,transparent 0 5deg,rgba(255,255,255,.5) 5deg 7deg)}
+.lines.go{animation:linesA .58s ease-out}
+@keyframes linesA{0%{opacity:0;transform:scale(.55)}25%{opacity:.85}100%{opacity:0;transform:scale(1.28) rotate(22deg)}}
+#reach{position:absolute;left:0;right:0;top:44px;text-align:center;font-size:19px;font-weight:900;color:#fef08a;text-shadow:0 2px 0 #7f1d1d,0 0 14px #f59e0b;display:none;z-index:6;pointer-events:none}
+#kakutei{position:absolute;left:0;right:0;top:12%;text-align:center;font-size:76px;font-weight:900;color:#fff;text-shadow:0 0 10px #ec4899,0 0 30px #facc15,4px 4px 0 #991b1b;display:none;z-index:8;pointer-events:none;animation:popIn .25s cubic-bezier(.18,1.6,.4,1)}
+#cutin{position:absolute;left:0;right:0;bottom:16%;text-align:center;font-size:34px;font-weight:900;color:#fff;text-shadow:0 0 16px #f59e0b,3px 3px 0 #7f1d1d;display:none;z-index:8;pointer-events:none;animation:popIn .25s cubic-bezier(.18,1.6,.4,1)}
+#cutin.sssplus{color:#fef08a;text-shadow:0 0 10px #ec4899,0 0 34px #facc15,3px 3px 0 #831843;font-size:40px}
+@keyframes popIn{from{transform:scale(2.1);opacity:0}to{transform:scale(1);opacity:1}}
+#burst{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;pointer-events:none;text-align:center;z-index:7;padding:0 12px}
+#rank{font-size:78px;font-weight:900;line-height:.95;color:#fff;text-shadow:0 4px 0 #000,0 0 22px #facc15}
+#damage{margin-top:5px;font-size:19px;line-height:1.3;font-weight:900;color:#fef08a;text-shadow:0 2px 0 #000;white-space:pre-line}
+.particle{position:absolute;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;border:2px solid #fff;pointer-events:none;z-index:5;animation:pop .95s cubic-bezier(.1,.8,.2,1) forwards}
+@keyframes pop{to{transform:translate(var(--x),var(--y)) rotate(540deg) scale(.35);opacity:0}}
+.gaugeArea{margin:9px 0 4px}
+.gauge{height:22px;background:#0f060a;border-radius:999px;overflow:hidden;border:2px solid #522036;box-shadow:inset 0 2px 5px #000}
+.gauge{position:relative}.gauge::after{content:"";position:absolute;top:0;bottom:0;left:97%;width:2px;background:#fef08a;box-shadow:0 0 6px #facc15}
+#powerFill{height:100%;width:0%;background:linear-gradient(90deg,#22c55e,#eab308,#f97316,#ef4444,#e879f9);transition:width .04s linear}
+#powerText{text-align:center;font-size:12.5px;font-weight:800;margin:5px 0 0;color:#fde68a;min-height:18px}
+.controls{position:sticky;bottom:0;padding-top:7px;background:linear-gradient(180deg,transparent,var(--bg) 26%)}
+.btns{display:flex;flex-direction:column;gap:7px}
+button{width:100%;border:0;border-radius:13px;padding:13px 12px;font-size:15px;font-weight:900;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 rgba(0,0,0,.45);font-family:inherit}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.45)}
+button:disabled{opacity:.42;cursor:not-allowed}
+#throwBtn{background:linear-gradient(180deg,#fde047,#f59e0b);color:#2b1102;font-size:17px;padding:16px 12px;border:2px solid #fef08a}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#sensorBtn{background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;font-size:13px}
+#adBtn{background:linear-gradient(180deg,#f472b6,#db2777);color:#fff;font-size:13px}
+.safety{text-align:center;font-size:11px;color:var(--muted);font-weight:800;margin:7px 0 0}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:60;display:none;align-items:center;justify-content:center;padding:18px}
+.sheet{width:min(94vw,420px);max-height:88dvh;overflow:auto;background:linear-gradient(180deg,#2c1520,#170a10);border:3px solid var(--gold);border-radius:18px;padding:18px;text-align:center;box-shadow:0 10px 30px #000}
+.sheet h2{margin:4px 0 8px;color:var(--gold);font-size:24px}
+.sheet p{font-size:13px;line-height:1.65;text-align:left}
+#finalOutcome{display:inline-block;padding:5px 14px;border-radius:999px;font-size:13px;font-weight:900}
+#finalOutcome.win{background:#22c55e;color:#052e16}#finalOutcome.lose{background:#ef4444;color:#fff}
+#finalText{white-space:pre-line;text-align:center}
+textarea{width:100%;min-height:78px;border-radius:10px;border:2px solid var(--line);background:#0f060a;color:#fef08a;padding:8px;font-size:12px;margin:8px 0;resize:none}
+.stack{display:flex;flex-direction:column;gap:7px}
+button.secondary{background:#f8fafc;color:#0f172a}button.dark{background:#09090b;color:#fff;border:1px solid #3f3f46}
+.adbox{width:min(94vw,400px);border-radius:18px;padding:18px;text-align:center;color:#111;background:linear-gradient(135deg,#fde047,#f472b6 55%,#38bdf8);border:4px solid #fff}
+.adHead{font-size:11px;font-weight:900}
+#adTitle{font-size:25px;font-weight:900;line-height:1.3;margin:10px 0 4px}
+#adBody{font-size:12px;font-weight:800}
+#adCount{font-size:66px;font-weight:900;line-height:1.1}
+#adQuit{display:none;background:#fff;color:#111;border:2px solid #111}
+.adPr{font-size:11px;font-weight:900;background:#111;color:#fde047;border-radius:999px;padding:4px 10px;display:inline-block}
+#adLink{display:block;margin:10px 0 4px;background:#fff;color:#b91c1c;border:3px solid #111;border-radius:12px;padding:12px 10px;font-size:15px;font-weight:900;text-decoration:none;box-shadow:0 4px 0 rgba(0,0,0,.45)}
+#adLink:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.45)}
+.adNote{font-size:10.5px;font-weight:800;line-height:1.5;margin:6px 0 10px}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:45;opacity:0;background:radial-gradient(circle,#fff,#fde047 45%,#f472b6)}
+#flash.go{animation:flashA .45s ease-out}@keyframes flashA{20%{opacity:.7}100%{opacity:0}}
+#crackOverlay{position:fixed;inset:0;pointer-events:none;z-index:46;opacity:0;transition:opacity .2s}
+#crackOverlay svg{width:100%;height:100%}
+#debug{position:fixed;left:6px;bottom:6px;z-index:70;background:#000c;color:#7CFC00;font:11px monospace;padding:5px 7px;border-radius:6px;display:none;white-space:pre}
+@media (prefers-reduced-motion:reduce){.stage.shake,.stage.shakeBig{animation:none}#flash.go{animation:none;opacity:.15}.lines.go{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1><small>HYPER INFLATION MENKO BATTLE</small>メンコ対決 インフレドパガキリミックス</h1>
+<button id="helpBtn" type="button">？ ヘルプ</button>
+</header>
+<div class="hud">
+<div class="card"><span>投数</span><b id="throwNum">1 / 3</b></div>
+<div class="card score"><span>総ダメージ</span><b id="score">0</b></div>
+<div class="card"><span>枚数倍率</span><b id="inflation">×1</b></div>
+</div>
+<div class="pachi"><div class="lamps" id="lamps">
+<span class="lamp"></span><span class="lamp"></span><span class="lamp"></span><span class="lamp"></span><span class="lamp red"></span><span class="lamp red"></span><span class="lamp red"></span><span class="lamp red"></span>
+</div><div class="reserves"><span class="reserve active" id="res0">1</span><span class="reserve" id="res1">2</span><span class="reserve" id="res2">3</span></div></div>
+
+<div class="stage" id="stage" tabindex="0" aria-label="メンコ対決ステージ">
+<div class="cpuHp"><span>CPU 星メンコ HP</span><div class="cpuHpBar"><div id="cpuHpFill"></div></div><span id="cpuHpText">100%</span></div>
+<div id="reach"></div><div id="kakutei">確定</div><div class="lines" id="lines"></div>
+<div class="menko" id="cpu">
+<svg width="66" height="56" viewBox="0 0 100 86" aria-hidden="true"><defs><linearGradient id="starG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><path d="M50 4 L62 30 L92 31 L68 49 L76 78 L50 61 L24 78 L32 49 L8 31 L38 30Z" fill="url(#starG)" stroke="#451a03" stroke-width="5" stroke-linejoin="round"/><circle cx="41" cy="43" r="4" fill="#111"/><circle cx="59" cy="43" r="4" fill="#111"/><path d="M40 56 Q50 49 60 56" stroke="#111" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+<span>星メンコ</span></div>
+<div class="menko" id="player">
+<svg width="70" height="58" viewBox="0 0 110 90" aria-hidden="true"><ellipse cx="55" cy="49" rx="34" ry="26" fill="#fff" stroke="#1e293b" stroke-width="4"/><circle cx="32" cy="35" r="14" fill="#fff" stroke="#1e293b" stroke-width="3.5"/><circle cx="55" cy="24" r="16" fill="#fff" stroke="#1e293b" stroke-width="3.5"/><circle cx="78" cy="35" r="14" fill="#fff" stroke="#1e293b" stroke-width="3.5"/><ellipse cx="55" cy="54" rx="18" ry="15" fill="#fbcfe8" stroke="#1e293b" stroke-width="3"/><circle cx="48" cy="51" r="3" fill="#0f172a"/><circle cx="62" cy="51" r="3" fill="#0f172a"/><path d="M89 8 L72 36 L85 36 L67 62 L98 29 L84 29Z" fill="#facc15" stroke="#92400e" stroke-width="3" stroke-linejoin="round"/></svg>
+<span>羊・雷</span></div>
+<div id="burst"><div id="rank"></div><div id="damage"></div></div>
+<div id="cutin"></div>
+</div>
+
+<div class="gaugeArea"><div class="gauge"><div id="powerFill"></div></div><div id="powerText">センサーONで振り下ろす／長押しで溜めて離す</div></div>
+
+<div class="controls"><div class="btns">
+<button id="throwBtn" type="button">👆 長押しで溜めて離す！</button>
+<div class="row"><button id="sensorBtn" type="button">📱 センサーON</button><button id="adBtn" type="button">📺 CMで1.5倍 (5秒)</button></div>
+</div><p class="safety">⚠ ストラップ必須！スマホを投げないで、しっかり握って振ってね</p></div>
+</div>
+
+<div class="overlay" id="resultOverlay"><div class="sheet">
+<div id="finalOutcome"></div><h2 id="finalTitle"></h2><p id="finalText"></p>
+<textarea id="shareText" readonly></textarea>
+<div class="stack"><button id="copyBtn" type="button">シェア用テキストをコピー</button><button id="xShareBtn" type="button" class="dark">Xでシェアする</button><button id="retryBtn" type="button" class="secondary">もう一回対決する</button></div>
+</div></div>
+
+<div class="overlay" id="helpOverlay"><div class="sheet"><h2>遊び方</h2>
+<p>・3投でCPU星メンコのHP 1,000,000を削り切ればWIN！<br>
+・センサーONにしてスマホを振り下ろすか、ボタン長押しで溜めて離して叩く。長押しは威力80から急上昇し、100で最大のまま維持される（ゲージ右端の金色ラインが97+ゾーン）。<br>
+・威力97+で最高ランクSSS+。枚数は投げるたび×1→×100→×10000にインフレ！<br>
+・CMはPR・アフィリエイトリンクを含みます。完走すると次の1投のダメージが1.5倍。各投の前に1回まで。リンクをクリックしなくても5秒で報酬がもらえます（クリック強制なし）。価格・セール条件は遷移先ページでご確認ください。<br>
+・⚠ ストラップ必須！スマホを投げないでください。周りに人がいない場所で、しっかり握って振ってください。<br>
+・センサーはHTTPS環境で動作します。使えない端末では長押しで遊べます。</p>
+<button id="helpClose" type="button" class="secondary">閉じる</button></div></div>
+
+<!-- CM枠: アフィリエイトリンク（note/BOOTH経由、直接Amazonリンクなし）。クリックは任意、完走報酬はクリック有無で変わらない -->
+<div class="overlay" id="adOverlay"><div class="adbox">
+<div class="adPr">PR・アフィリエイトリンクを含みます</div>
+<div id="adTitle"></div><div id="adBody"></div>
+<a id="adLink" href="https://note.com/tamanegi_tomato/n/nfdd4c0bb1d95" target="_blank" rel="sponsored noopener noreferrer">ジョジョ1〜40巻 各100円・合計4,000円を見る（note）</a>
+<div class="adNote">上の商品名は架空パロディ、下のリンクは実在ページです。<br>クリックしなくてもOK。5秒完走で報酬、クリック強制なし。<br>※価格・セール条件は遷移先ページでご確認ください。</div>
+<div id="adCount">5</div>
+<div style="font-size:11px;font-weight:800;margin-bottom:10px">完走で次の1投ダメージ1.5倍！</div>
+<button id="adQuit" type="button">報酬なしでやめる</button>
+</div></div>
+
+<div id="flash"></div>
+<div id="crackOverlay" aria-hidden="true"><svg viewBox="0 0 400 800" preserveAspectRatio="none">
+<g id="crack1" fill="none" style="display:none"><path d="M200 390 L125 260 L155 180 M200 390 L295 305 L345 340 M200 390 L175 555 L110 640" stroke="#fff" stroke-width="5" opacity=".55"/><path d="M200 390 L125 260 L155 180 M200 390 L295 305 L345 340 M200 390 L175 555 L110 640" stroke="#09090b" stroke-width="2.6" opacity=".9"/></g>
+<g id="crack2" fill="none" style="display:none"><path d="M125 260 L40 220 M295 305 L385 240 M175 555 L260 680 L240 760 M200 390 L85 430 L15 400 M200 390 L325 470 L395 450" stroke="#fff" stroke-width="4" opacity=".45"/><path d="M125 260 L40 220 M295 305 L385 240 M175 555 L260 680 L240 760 M200 390 L85 430 L15 400 M200 390 L325 470 L395 450" stroke="#09090b" stroke-width="2.2" opacity=".88"/></g>
+<g id="crack3" fill="none" style="display:none"><path d="M155 180 L90 55 M345 340 L395 295 M110 640 L35 735 M260 680 L355 765 M85 430 L55 560 M325 470 L300 625 M200 390 L212 210 L180 80 M200 390 L140 520 L162 710" stroke="#fff" stroke-width="3.2" opacity=".45"/><path d="M155 180 L90 55 M345 340 L395 295 M110 640 L35 735 M260 680 L355 765 M85 430 L55 560 M325 470 L300 625 M200 390 L212 210 L180 80 M200 390 L140 520 L162 710" stroke="#09090b" stroke-width="1.8" opacity=".92"/></g>
+</svg></div>
+<div id="debug"></div>
+
+<script>
+"use strict";
+/* ===== 純関数（仕様 §3-§9） ===== */
+const CPU_MAX_HP=1000000;
+const COUNT_MULT=[1,100,10000], DMG_MULT=[1,2,4];
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function powerFromA(aPeak){return clamp(Math.round(12+(aPeak-18)/(45-18)*88),12,100);}
+function ema(prev,raw,alpha){return prev===null?raw:prev+alpha*(raw-prev);}
+function rankFor(p){return p>=97?"SSS+":p>=92?"SSS":p>=85?"SS":p>=72?"S":p>=55?"A":p>=38?"B":"C";}
+function tierFor(p){return p>=97?6:p>=92?5:p>=85?4:p>=72?3:p>=55?2:p>=38?1:0;}
+function baseCount(p){return p>=97?1e18:p>=92?1e15:p>=85?1e12:p>=72?1e9:p>=55?1e6:p>=38?1000:1;}
+function menkoCount(p,throwIdx){return baseCount(p)*COUNT_MULT[throwIdx];}
+function damageFor(p,throwIdx,boost){return Math.round(15*Math.pow(p,2.15)*DMG_MULT[throwIdx]*(boost?1.5:1));}
+function titleFor(rank){return {"SSS+":"神話級インフレ王","SSS":"メンコ界の無量大数","SS":"駄菓子屋の最終兵器","S":"紙吹雪職人","A":"常連の腕前","B":"見習いドパガキ","C":"見習いドパガキ"}[rank];}
+function tauntFor(p){return p<25?"手首のスナップだけ？":p<38?"もっと全力で振り抜け！":"";}
+function gFromA(aPeak){return Math.round(aPeak/9.80665*10)/10;}
+const UNITS=[[1e68,"無量大数"],[1e64,"不可思議"],[1e60,"那由多"],[1e56,"阿僧祇"],[1e52,"恒河沙"],[1e48,"極"],[1e44,"載"],[1e40,"正"],[1e36,"澗"],[1e32,"溝"],[1e28,"穣"],[1e24,"秭"],[1e20,"垓"],[1e16,"京"],[1e12,"兆"],[1e8,"億"],[1e4,"万"]];
+function formatNum(n){return Math.round(n).toLocaleString("ja-JP");}
+function formatInflation(n){for(const[v,l]of UNITS){if(n>=v)return (n/v).toFixed(2).replace(/\.00$/,"")+l;}return formatNum(n);}
+/* 長押し区分線形: 上昇0→80:800ms,80→95:75ms,95→100:15ms(計890ms)。100到達後は最大維持(往復廃止) */
+function chargeUpPower(t){if(t<=800)return t/10;if(t<=875)return 80+(t-800)/5;return 95+(t-875)/3;}
+function chargePowerAt(ms){return chargeUpPower(Math.min(Math.max(ms,0),890));}
+const AD_CREATIVES=[
+ {t:"飲むだけで腕が3本！？<br>インフレドリンクDX",b:"※効果には個人差しかありません",label:"ジョジョ1〜40巻 各100円・合計4,000円を見る（note）",url:"https://note.com/tamanegi_tomato/n/nfdd4c0bb1d95"},
+ {t:"貼るだけで威力100！？<br>ドパガキ湿布",b:"※貼った場所がスースーするだけです",label:"AIエージェント復旧プロンプト3本 ¥300（note有料記事）",url:"https://note.com/tamanegi_tomato/n/nac16a51bbf04"},
+ {t:"回すだけで億万長者！？<br>保留玉ルーレット",b:"※当選は夢の中でのみ有効です",label:"復旧プロンプト3本＋実測チェック表 ¥300（BOOTH）",url:"https://moco-museai.booth.pm/items/9485225"},
+ {t:"履くだけで跳躍力2倍！？<br>メンコシューズ",b:"※跳ぶのは気持ちだけです",label:"Kindleセール実質負担を計算するツール ¥200（note）",url:"https://note.com/tamanegi_tomato/n/ne2f825e9e511"},
+ {t:"見るだけでSSS+！？<br>確定サングラス",b:"※見えるのは確定の文字だけです",label:"AIへの指示出しプロンプト30本 ¥300（note有料記事）",url:"https://note.com/tamanegi_tomato/n/n027ec3f86be4"}];
+function pickAd(lastIdx,rand){let i=Math.floor((rand===undefined?Math.random():rand)*AD_CREATIVES.length);if(AD_CREATIVES.length>1&&i===lastIdx)i=(i+1)%AD_CREATIVES.length;return i;}
+
+if(typeof document!=="undefined"){
+const $=id=>document.getElementById(id);
+const DEBUG=new URLSearchParams(location.search).get("debug")==="1";
+if(DEBUG)$("debug").style.display="block";
+/* タイマー登録簿 */
+const timers=new Set();
+function later(fn,ms){const id=setTimeout(()=>{timers.delete(id);fn();},ms);timers.add(id);return id;}
+function every(fn,ms){const id=setInterval(fn,ms);timers.add(id);return id;}
+function clearTimer(id){clearTimeout(id);clearInterval(id);timers.delete(id);}
+function clearAllTimers(){for(const id of[...timers])clearTimer(id);}
+
+let state, chargeStart=null, chargeTimer=null, chargePointerId=null, peakTimer=null, peakA=0, peakSamples=0, emaA=null, sensorOn=false, sensorOnAt=0, motionRegistered=false, lastAdIdx=-1, adTimer=null, adResetLast=null, audioCtx=null, countTimer=null;
+function blurActive(){try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}catch(e){}}
+function freshState(){return{phase:"idle",throwIndex:0,score:0,boost:false,adUsed:[false,false,false],adCount:0,results:[],crackLevel:0};}
+state=freshState();
+
+function ensureAudio(){try{if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC();}if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();}catch(e){}}
+function beep(freq,dur,type,delay,vol,end){try{ensureAudio();if(!audioCtx)return;const t=audioCtx.currentTime+(delay||0),o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type||"triangle";o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(40,end||freq*1.6),t+dur);g.gain.setValueAtTime(vol||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+dur);}catch(e){}}
+function playSlam(tier){try{ensureAudio();if(!audioCtx)return;const vol=.08+tier*.06,len=Math.floor(audioCtx.sampleRate*.14),buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(len*.22));const src=audioCtx.createBufferSource();src.buffer=buf;const f=audioCtx.createBiquadFilter();f.type="bandpass";f.frequency.value=1200;f.Q.value=.9;const g=audioCtx.createGain();g.gain.value=vol;src.connect(f);f.connect(g);g.connect(audioCtx.destination);src.start();beep(150,.16,"sine",0,vol*.7,45);}catch(e){}}
+function playKyuin(){beep(1560,.12,"sine",0,.14,2200);beep(2090,.16,"sine",.09,.15,2900);beep(2630,.3,"triangle",.18,.16,3500);}
+
+function loadBest(){try{return JSON.parse(localStorage.getItem("menkoBest")||"null");}catch(e){return null;}}
+function saveBest(b){try{localStorage.setItem("menkoBest",JSON.stringify(b));}catch(e){}}
+
+function updateHud(){
+ $("throwNum").textContent=Math.min(state.throwIndex+1,3)+" / 3";
+ $("inflation").textContent="×"+formatInflation(COUNT_MULT[Math.min(state.throwIndex,2)]);
+ const hp=clamp(100-state.score/CPU_MAX_HP*100,0,100);
+ $("cpuHpFill").style.width=hp+"%";$("cpuHpText").textContent=hp<=0?"KO!":Math.ceil(hp)+"%";
+ const canAd=state.phase==="idle"&&state.throwIndex<3&&!state.boost&&!state.adUsed[state.throwIndex];
+ $("adBtn").disabled=!canAd;
+ $("adBtn").textContent=state.boost?"📺 1.5倍適用中！":"📺 CMで1.5倍 (5秒)";
+ $("throwBtn").disabled=!(state.phase==="idle"||state.phase==="charging");
+ for(let i=0;i<3;i++)$("res"+i).classList.toggle("active",i===state.throwIndex&&state.throwIndex<3);
+ /* リーチ: 3投目、または次投最大で倒せる状態 */
+ const reach=$("reach");
+ /* idle時のみリーチ表示を管理。throwing中の激アツ表示をupdateHudで消さない(1350ms終了処理で明示リセット) */
+ if(state.phase==="idle"){
+   if(state.throwIndex===2&&state.score<CPU_MAX_HP){reach.textContent="リーチ！勝ちがかかる最後の一投";reach.style.display="block";}
+   else if(state.throwIndex<2&&state.score>0&&CPU_MAX_HP-state.score<=damageFor(100,state.throwIndex,state.boost)){reach.textContent="リーチ！この一投で決まる";reach.style.display="block";}
+   else reach.style.display="none";
+ }
+}
+function setPower(p){$("powerFill").style.width=clamp(p,0,100)+"%";$("powerText").textContent="威力 "+Math.round(clamp(p,0,100))+" / 100"+(state.boost?"（CM 1.5倍待機中）":"");}
+function setCracks(tier){const lvl=tier>=4?3:tier>=3?2:tier>=2?1:0;state.crackLevel=Math.max(state.crackLevel,lvl);$("crackOverlay").style.opacity=state.crackLevel?1:0;$("crack1").style.display=state.crackLevel>=1?"block":"none";$("crack2").style.display=state.crackLevel>=2?"block":"none";$("crack3").style.display=state.crackLevel>=3?"block":"none";}
+function clearCracks(){state.crackLevel=0;$("crackOverlay").style.opacity=0;["crack1","crack2","crack3"].forEach(id=>$(id).style.display="none");}
+function countUp(from,to){if(countTimer)clearTimer(countTimer);const start=Date.now();countTimer=every(()=>{const r=Math.min(1,(Date.now()-start)/650);$("score").textContent=formatInflation(Math.round(from+(to-from)*r));if(r>=1){clearTimer(countTimer);countTimer=null;}},25);}
+function lampsFx(){document.querySelectorAll(".lamp").forEach((l,i)=>{later(()=>l.classList.add("on"),i*45);later(()=>l.classList.remove("on"),780+i*45);});}
+function particles(tier){const n=[0,4,10,18,28,34,40][tier];const colors=["#f472b6","#facc15","#38bdf8","#a3e635","#e879f9","#fb923c"];for(let i=0;i<n;i++){const el=document.createElement("div");el.className="particle";el.textContent=i%4===0?"💴":i%4===1?"★":i%4===2?"面":"⚡";el.style.left="50%";el.style.top="48%";el.style.background=colors[i%colors.length];el.style.setProperty("--x",(Math.random()*320-160)+"px");el.style.setProperty("--y",(Math.random()*-230-25)+"px");$("stage").appendChild(el);later(()=>el.remove(),980);}}
+
+function doThrow(rawPower,source,aPeak){
+ if(state.phase!=="idle"&&state.phase!=="charging")return false;
+ if(state.throwIndex>=3)return false;
+ state.phase="throwing";ensureAudio();
+ const idx=state.throwIndex,power=clamp(Math.round(rawPower),12,100),tier=tierFor(power),rank=rankFor(power);
+ const count=menkoCount(power,idx),damage=damageFor(power,idx,state.boost),usedBoost=state.boost;
+ const prevScore=state.score,prevBelow=prevScore<CPU_MAX_HP;
+ state.score+=damage;
+ const reached=prevBelow&&state.score>=CPU_MAX_HP;
+ state.results.push({power,rank,tier,count,damage,boost:usedBoost,source,g:source==="sensor"?gFromA(aPeak):null});
+ setPower(power);updateHud();
+ $("player").classList.add("slam");
+ const hitDelay=220+(tier>=3?90:0); /* 着弾同期＋ヒットストップ */
+ later(()=>{
+   playSlam(tier);
+   if(navigator.vibrate){if(tier===1)navigator.vibrate(30);else if(tier===2)navigator.vibrate(90);else if(tier===3)navigator.vibrate(140);else if(tier>=4)navigator.vibrate([140,40,220]);}
+   $("cpu").classList.add(tier>=2?"fly":"flySmall");
+   if(tier>=2)$("stage").classList.add(tier>=4?"shakeBig":"shake");
+   if(tier>=3){$("lines").classList.remove("go");void $("lines").offsetWidth;$("lines").classList.add("go");}
+   if(tier>=4){$("flash").classList.remove("go");void $("flash").offsetWidth;$("flash").classList.add("go");}
+   $("rank").textContent=rank;
+   const t=tauntFor(power);
+   $("damage").textContent=formatInflation(count)+"枚！ "+formatInflation(damage)+"ダメ"+(t?"\n"+t:"");
+   if(tier>=4&&!reached){$("reach").textContent="激アツ！！";$("reach").style.display="block";}
+   if(reached){later(()=>{$("kakutei").style.display="block";playKyuin();},380);later(()=>{$("kakutei").style.display="none";},1500);}
+   else if(tier>=4)playKyuin();
+   if(tier===5){$("cutin").textContent="SSS 降臨";$("cutin").className="";$("cutin").style.display="block";}
+   if(tier===6){$("cutin").textContent="SSS+ 神話級！！";$("cutin").className="sssplus";$("cutin").style.display="block";}
+   const res=$("res"+idx);if(tier>=4)res.classList.add("rainbow");else if(tier>=2)res.classList.add("gold");
+   lampsFx();particles(tier);setCracks(tier);countUp(prevScore,state.score);
+   state.boost=false;state.throwIndex++;updateHud();
+ },hitDelay);
+ later(()=>{
+   $("player").classList.remove("slam");$("cpu").classList.remove("fly","flySmall");
+   $("stage").classList.remove("shake","shakeBig");$("cutin").style.display="none";$("reach").style.display="none";
+   if(state.throwIndex>=3){state.phase="finished";finish();}
+   else{state.phase="idle";$("rank").textContent="";$("damage").textContent="";setPower(0);}
+   updateHud();
+ },1350);
+ return true;
+}
+
+function finish(){
+ const best=state.results.reduce((a,b)=>b.power>a.power?b:a,state.results[0]);
+ const totalCount=state.results.reduce((s,r)=>s+r.count,0);
+ const gs=state.results.filter(r=>r.g!==null).map(r=>r.g);
+ const maxG=gs.length?Math.max(...gs):null;
+ const win=state.score>=CPU_MAX_HP;
+ let bestRec=loadBest()||{score:0,rank:"C",wins:0,plays:0};
+ const rankOrder=["C","B","A","S","SS","SSS","SSS+"];
+ bestRec.plays++;if(win)bestRec.wins++;
+ if(state.score>bestRec.score)bestRec.score=state.score;
+ if(rankOrder.indexOf(best.rank)>rankOrder.indexOf(bestRec.rank))bestRec.rank=best.rank;
+ saveBest(bestRec);
+ $("finalOutcome").textContent=win?"WIN!! CPU星メンコ撃破":"LOSE... あと少し";
+ $("finalOutcome").className=win?"win":"lose";
+ $("finalTitle").textContent="決着！ ランク "+best.rank;
+ const lines=state.results.map((r,i)=>(i+1)+"投目 威力"+r.power+" "+r.rank+" "+formatInflation(r.damage)+"ダメ（投目×"+DMG_MULT[i]+(r.boost?"・CM×1.5":"")+"）").join("\n");
+ $("finalText").textContent="称号："+titleFor(best.rank)+"\n合計 "+formatInflation(state.score)+"ダメージ（"+formatNum(state.score)+"）\nメンコ合計 "+formatInflation(totalCount)+"枚"+(maxG!==null?" ／ 最大 "+maxG+"G":"")+" ／ 視聴CM "+state.adCount+"本\n"+lines+"\n自己ベスト："+formatInflation(bestRec.score)+"ダメ・最高"+bestRec.rank+"・"+bestRec.wins+"勝/"+bestRec.plays+"プレイ";
+ $("shareText").value="メンコ対決インフレドパガキリミックスで"+(win?"勝利":"敗北")+"！ランク"+best.rank+"・称号「"+titleFor(best.rank)+"」 "+formatInflation(state.score)+"ダメ / メンコ"+formatInflation(totalCount)+"枚"+(maxG!==null?" / 最大"+maxG+"G":"")+" #メンコ対決 #インフレドパガキ";
+ $("resultOverlay").style.display="flex";
+ $("powerText").textContent=win?"完全勝利！":"対決終了！";
+ if(win)playKyuin();
+}
+function reset(){
+ clearAllTimers();countTimer=null;chargeTimer=null;peakTimer=null;chargeStart=null;peakA=0;peakSamples=0;adTimer=null;
+ const keepSensor=sensorOn;state=freshState();sensorOn=keepSensor;
+ clearCracks();
+ [0,1,2].forEach(i=>$("res"+i).classList.remove("gold","rainbow","active"));$("res0").classList.add("active");
+ $("score").textContent="0";$("resultOverlay").style.display="none";$("adOverlay").style.display="none";
+ $("rank").textContent="";$("damage").textContent="";$("kakutei").style.display="none";$("cutin").style.display="none";$("reach").style.display="none";
+ $("copyBtn").textContent="シェア用テキストをコピー";
+ $("player").classList.remove("slam");$("cpu").classList.remove("fly","flySmall");
+ setPower(0);$("powerText").textContent="センサーONで振り下ろす／長押しで溜めて離す";updateHud();
+}
+
+/* CM */
+$("adBtn").addEventListener("click",()=>{
+ if(state.phase!=="idle"||state.throwIndex>=3||state.boost||state.adUsed[state.throwIndex])return;
+ ensureAudio();state.phase="ad";updateHud();blurActive();
+ lastAdIdx=pickAd(lastAdIdx);const ad=AD_CREATIVES[lastAdIdx];
+ $("adTitle").innerHTML=ad.t;$("adBody").textContent=ad.b;$("adLink").href=ad.url;$("adLink").textContent=ad.label;
+ $("adOverlay").style.display="flex";$("adQuit").style.display="none";
+ let remain=5000,last=Date.now(),shownQuit=false;
+ adResetLast=()=>{last=Date.now();};
+ $("adCount").textContent="5";
+ adTimer=every(()=>{
+   const now=Date.now();
+   if(!document.hidden)remain-=now-last;
+   last=now;
+   const elapsed=5000-remain;
+   if(elapsed>=2000&&!shownQuit){shownQuit=true;$("adQuit").style.display="block";}
+   $("adCount").textContent=Math.max(0,Math.ceil(remain/1000));
+   if(remain<=0){
+     clearTimer(adTimer);adTimer=null;adResetLast=null;$("adOverlay").style.display="none";
+     state.adUsed[state.throwIndex]=true;state.adCount++;state.boost=true;state.phase="idle";
+     $("powerText").textContent="CM完了！次の1投ダメージ1.5倍！";playKyuin();updateHud();
+   }
+ },100);
+});
+$("adQuit").addEventListener("click",()=>{
+ if(state.phase!=="ad")return;
+ if(adTimer)clearTimer(adTimer);adTimer=null;adResetLast=null;$("adOverlay").style.display="none";
+ state.phase="idle";$("powerText").textContent="CMをやめた（報酬なし・もう一度見られる）";blurActive();updateHud();
+});
+
+/* センサー */
+function rawAccel(e){
+ const a=e.acceleration;
+ if(a&&a.x!==null&&a.y!==null&&a.z!==null&&(a.x||a.y||a.z))return Math.sqrt(a.x*a.x+a.y*a.y+a.z*a.z); /* 重力除去済みを優先 */
+ const g=e.accelerationIncludingGravity;if(!g)return null;
+ const mag=Math.sqrt((g.x||0)**2+(g.y||0)**2+(g.z||0)**2);
+ return Math.max(0,mag-9.8); /* 自由落下時の負値でEMAピークが削れるのを防ぐ */
+}
+function onMotion(e){
+ const raw=rawAccel(e);if(raw===null)return;
+ emaA=ema(emaA,raw,0.6);
+ if(DEBUG)$("debug").textContent="raw="+raw.toFixed(1)+" a="+emaA.toFixed(1)+" a_peak="+peakA.toFixed(1)+" power="+powerFromA(Math.max(emaA,18))+" phase="+state.phase;
+ if(state.phase!=="idle")return;
+ if(Date.now()-sensorOnAt<600)return;
+ if(emaA>10)setPower(powerFromA(Math.max(emaA,18)));
+ if(emaA>=18){
+   peakSamples++;if(emaA>peakA)peakA=emaA;
+   if(!peakTimer){
+     peakTimer=later(()=>{
+       const fireA=peakA,samples=peakSamples;peakA=0;peakSamples=0;peakTimer=null;
+       if(samples>=2)doThrow(powerFromA(fireA),"sensor",fireA);
+     },180);
+   }
+ }
+}
+function sensorSupported(){return typeof DeviceMotionEvent!=="undefined"&&("ontouchstart" in window||(navigator.maxTouchPoints||0)>0);}
+if(!sensorSupported()){$("sensorBtn").textContent="📱 センサー非対応";$("sensorBtn").disabled=true;}
+$("sensorBtn").addEventListener("click",()=>{
+ ensureAudio();blurActive();
+ const enable=()=>{
+   if(!motionRegistered){window.addEventListener("devicemotion",onMotion);motionRegistered=true;}
+   sensorOn=true;sensorOnAt=Date.now();emaA=null;
+   $("sensorBtn").textContent="✅ センサーON";$("sensorBtn").disabled=true;
+   $("powerText").textContent="スマホをしっかり握って振り下ろせ！";
+ };
+ if(typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission==="function"){
+   DeviceMotionEvent.requestPermission().then(r=>{if(r==="granted")enable();else{$("sensorBtn").textContent="📱 センサー許可なし";$("sensorBtn").disabled=true;$("powerText").textContent="センサー許可が拒否されました。長押しで遊べます。";}}).catch(()=>{$("powerText").textContent="センサー許可に失敗。長押しで遊べます。";});
+ }else if(sensorSupported()){enable();}
+ else{$("sensorBtn").textContent="📱 センサー非対応";$("sensorBtn").disabled=true;$("powerText").textContent="この端末はセンサー非対応です。長押しで遊べます。";}
+});
+
+/* 長押しチャージ */
+function chargeBegin(e){
+ if(e&&e.cancelable)e.preventDefault();
+ if(state.phase!=="idle")return;
+ ensureAudio();state.phase="charging";chargeStart=Date.now();updateHud();
+ chargePointerId=(e&&e.pointerId!==undefined)?e.pointerId:null;
+ if(chargePointerId!==null){try{throwBtn.setPointerCapture(chargePointerId);}catch(err){}}
+ chargeTimer=every(()=>{setPower(chargePowerAt(Date.now()-chargeStart));},16);
+}
+function chargeEnd(e){
+ if(state.phase!=="charging"||chargeStart===null)return;
+ if(e&&e.pointerId!==undefined&&chargePointerId!==null&&e.pointerId!==chargePointerId)return;
+ if(chargeTimer)clearTimer(chargeTimer);chargeTimer=null;chargePointerId=null;
+ const p=chargePowerAt(Date.now()-chargeStart);chargeStart=null;
+ blurActive();
+ doThrow(Math.max(12,p),"charge",null);
+}
+function chargeCancel(){
+ if(state.phase!=="charging")return;
+ if(chargeTimer)clearTimer(chargeTimer);chargeTimer=null;chargeStart=null;chargePointerId=null;
+ state.phase="idle";setPower(0);$("powerText").textContent="チャージ取消";blurActive();updateHud();
+}
+const throwBtn=$("throwBtn");
+throwBtn.addEventListener("pointerdown",chargeBegin);
+throwBtn.addEventListener("pointerup",chargeEnd);
+throwBtn.addEventListener("pointercancel",chargeCancel);
+throwBtn.addEventListener("lostpointercapture",()=>{if(state.phase==="charging")chargeCancel();});
+throwBtn.addEventListener("contextmenu",e=>e.preventDefault());
+window.addEventListener("blur",chargeCancel);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)chargeCancel();else if(adResetLast)adResetLast();});
+window.addEventListener("keydown",e=>{
+ if(e.code!=="Space"||e.repeat)return;
+ const t=e.target;
+ if(t&&(t.closest&&t.closest("button,textarea,input,a")))return;
+ e.preventDefault();chargeBegin();
+});
+window.addEventListener("keyup",e=>{
+ if(e.code!=="Space")return;
+ const t=e.target;
+ if(t&&(t.closest&&t.closest("button,textarea,input,a")))return;
+ e.preventDefault();chargeEnd();
+});
+
+$("helpBtn").addEventListener("click",()=>{$("helpOverlay").style.display="flex";blurActive();});
+$("helpClose").addEventListener("click",()=>{$("helpOverlay").style.display="none";blurActive();});
+$("copyBtn").addEventListener("click",()=>{
+ const t=$("shareText");
+ const ok=()=>{$("copyBtn").textContent="コピーしました！";};
+ const ng=()=>{$("copyBtn").textContent="コピー失敗…長押しで選択してね";};
+ const fallback=()=>{try{t.select();document.execCommand("copy")?ok():ng();}catch(e){ng();}};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(ok).catch(fallback);
+ else fallback();
+});
+$("xShareBtn").addEventListener("click",()=>{window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent($("shareText").value),"_blank","noopener");});
+$("retryBtn").addEventListener("click",()=>{reset();blurActive();});
+updateHud();
+/* テスト用公開 */
+window.__MENKO__={get state(){return state;},doThrow,reset,timers,powerFromA,rankFor,tierFor,damageFor,menkoCount,formatInflation,chargePowerAt,rawAccel,sensorSupported};
+}
+</script>
+</body>
+</html>
