@@ -506,7 +506,7 @@ function doThrow(rawPower,source,aPeak){
  later(()=>{
    playSlam(tier);
    if(navigator.vibrate){if(tier===1)navigator.vibrate(30);else if(tier===2)navigator.vibrate(90);else if(tier===3)navigator.vibrate(140);else if(tier>=4)navigator.vibrate([140,40,220]);}
-   if(tier>=3||reached){state.flipped=true;$("cpu").classList.add("flip");}
+   if(tier>=3||state.score>=maxHp){state.flipped=true;$("cpu").classList.add("flip");}
    else $("cpu").classList.add(tier>=2?"fly":"flySmall");
    if(tier>=1){$("shockwave").classList.remove("go");void $("shockwave").offsetWidth;$("shockwave").classList.add("go");}
    if(tier>=2)$("stage").classList.add(tier>=4?"shakeBig":"shake");
@@ -528,8 +528,10 @@ function doThrow(rawPower,source,aPeak){
    state.boost=false;state.throwIndex++;updateHud();
  },hitDelay);
  later(()=>{
-   state.flipped=false;
-   $("player").classList.remove("slam");$("cpu").classList.remove("fly","flySmall","flip");
+   const ko=state.score>=currentBoss().hp;
+   state.flipped=ko;
+   $("player").classList.remove("slam");$("cpu").classList.remove("fly","flySmall");
+   if(!ko)$("cpu").classList.remove("flip");
    $("stage").classList.remove("shake","shakeBig");$("lines").classList.remove("go");$("flash").classList.remove("go");$("shockwave").classList.remove("go");
    $("kakutei").style.display="none";$("overkill").style.display="none";$("cutin").style.display="none";$("reach").style.display="none";
    if(state.throwIndex>=3){state.phase="finished";sensorArmed=false;finish();} /* 終了時は非武装維持、reset()で再武装 */

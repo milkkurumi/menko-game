@@ -314,14 +314,18 @@ assert.strictEqual(dom.api.state.phase, "idle");
 assert.strictEqual(dom.api.sensorArmed, true);
 assert.strictEqual(dom.el("resultOverlay").style.display, "none");
 
-// Post-KO before throw 3 also disables CM button
+// Post-KO before throw 3 also disables CM button AND keeps CPU flipped ("参った!")
 dom.api.reset();
 assert.strictEqual(dom.api.doThrow(100, "sensor", 45), true);
 dom.advanceBy(1400);
+assert.strictEqual(dom.api.state.flipped, false, "Non-KO tier>=3 flip must reset after throw");
+assert.strictEqual(dom.el("cpu").classList.contains("flip"), false);
 dom.api.state.boost = true;
 assert.strictEqual(dom.api.doThrow(100, "sensor", 45), true);
 dom.advanceBy(1400);
 assert(dom.api.state.score >= 1000000);
+assert.strictEqual(dom.api.state.flipped, true, "KO flipped state must persist after 1350ms");
+assert.strictEqual(dom.el("cpu").classList.contains("flip"), true);
 assert.strictEqual(dom.el("adBtn").disabled, true, "CM button must be disabled after KO");
 
 // Gacha deducts medals and updates owned items
