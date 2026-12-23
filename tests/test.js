@@ -71,9 +71,13 @@ assert(Math.abs(pure.comboMultFor(3, "none") - 1.3) < 1e-9);
 assert(Math.abs(pure.comboMultFor(3, "kirin") - 1.5) < 1e-9);
 assert(pure.calcDamage(80, 0, false, { menkoId: "hitsuji", beastId: "raijuu", lv: 1, combo: 1 }) > pure.damageFor(80, 0, false));
 assert.strictEqual(pure.calcCount(97, 2, { menkoId: "kinryu", beastId: "oryu" }), 1e22 * 10 * 100);
-assert.strictEqual(pure.rollGacha(0.05).rarity, "SSR");
-assert.strictEqual(pure.rollGacha(0.25).rarity, "SR");
-assert.strictEqual(pure.rollGacha(0.8).rarity, "R");
+assert.strictEqual(pure.rollGacha(0, 0).rarity, "SSR");
+assert.strictEqual(pure.rollGacha(0.099, 0.999).rarity, "SSR");
+assert.strictEqual(pure.rollGacha(0.1, 0).rarity, "SR");
+assert.strictEqual(pure.rollGacha(0.399, 0.999).rarity, "SR");
+assert.strictEqual(pure.rollGacha(0.4, 0).rarity, "R");
+assert.strictEqual(pure.rollGacha(0.999, 0.999).rarity, "R");
+assert.notStrictEqual(pure.rollGacha(0.05, 0).id, pure.rollGacha(0.05, 0.999).id);
 
 for (const ad of pure.AD_CREATIVES) {
   assert(/^https:\/\/(note\.com|moco-museai\.booth\.pm)\//.test(ad.url));
@@ -234,6 +238,9 @@ function makeDomSandbox() {
   return {
     api: sandbox.window.__MENKO__,
     el: (id) => elements.get(id),
+    dispatchWin: (ev, obj) => {
+      for (const fn of winListeners.get(ev) || []) fn(obj);
+    },
     advanceBy,
   };
 }
@@ -286,14 +293,22 @@ assert.strictEqual(dom.api.sensorArmed, false);
 for (let i = 0; i < 6; i++) dom.api.onMotion({ acceleration: { x: 0, y: -0.5, z: 0 } });
 assert.strictEqual(dom.api.sensorArmed, true);
 
-// Throw 3 -> KO disables CM button & WIN unlocks "moon" boss
+// Throw 3 -> KO disables CM button, keeps sensorArmed=false while finished, WIN unlocks "moon" boss
 assert.strictEqual(dom.api.doThrow(99, "sensor", 45), true);
 assert.strictEqual(dom.api.state.combo, 3);
 dom.advanceBy(1400);
 assert.strictEqual(dom.api.state.phase, "finished");
+assert.strictEqual(dom.api.sensorArmed, false, "sensorArmed stays false in finished until reset()");
 assert.strictEqual(dom.el("adBtn").disabled, true);
 assert(dom.api.profile.unlockedBoss.includes("moon"), "Winning vs star should unlock moon boss");
 assert(dom.api.profile.medals > 100, "Winning should award medals");
+
+// Escape on resultOverlay triggers reset() and re-arms sensor
+assert.strictEqual(dom.el("resultOverlay").style.display, "flex");
+dom.dispatchWin("keydown", { code: "Escape" });
+assert.strictEqual(dom.api.state.phase, "idle");
+assert.strictEqual(dom.api.sensorArmed, true);
+assert.strictEqual(dom.el("resultOverlay").style.display, "none");
 
 // Post-KO before throw 3 also disables CM button
 dom.api.reset();

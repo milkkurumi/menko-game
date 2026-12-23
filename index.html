@@ -330,11 +330,12 @@ const GACHA_POOL=[
  ...MENKO_TYPES.map(x=>({kind:"menko",...x})),
  ...BEAST_TYPES.filter(x=>x.id!=="none").map(x=>({kind:"beast",...x}))
 ];
-function rollGacha(rand){
- const r=rand===undefined?Math.random():rand;
- const rarity=r<0.1?"SSR":r<0.4?"SR":"R";
+function rollGacha(randRarity,randItem){
+ const r1=randRarity===undefined?Math.random():randRarity;
+ const r2=randItem===undefined?Math.random():randItem;
+ const rarity=r1<0.1?"SSR":r1<0.4?"SR":"R";
  const list=GACHA_POOL.filter(x=>x.rarity===rarity);
- return list[Math.floor(((rand===undefined?Math.random():(r*997)%1))*list.length)];
+ return list[Math.min(list.length-1,Math.floor(r2*list.length))];
 }
 const AD_CREATIVES=[
  {t:"飲むだけで腕が3本！？<br>インフレドリンクDX",b:"※効果には個人差しかありません",label:"ジョジョ1〜40巻 各100円・合計4,000円を見る（note）",url:"https://note.com/tamanegi_tomato/n/nfdd4c0bb1d95"},
@@ -525,7 +526,7 @@ function doThrow(rawPower,source,aPeak){
    $("player").classList.remove("slam");$("cpu").classList.remove("fly","flySmall","flip");
    $("stage").classList.remove("shake","shakeBig");$("lines").classList.remove("go");$("flash").classList.remove("go");
    $("kakutei").style.display="none";$("overkill").style.display="none";$("cutin").style.display="none";$("reach").style.display="none";
-   if(state.throwIndex>=3){state.phase="finished";finish();}
+   if(state.throwIndex>=3){state.phase="finished";sensorArmed=false;finish();} /* 終了時は非武装維持、reset()で再武装 */
    else{state.phase="idle";$("rank").textContent="";$("damage").textContent="";setPower(0);}
    updateHud();
  },1350);
@@ -758,6 +759,8 @@ window.addEventListener("keydown",e=>{
    if($("helpOverlay").style.display==="flex"){$("helpOverlay").style.display="none";blurActive();}
    if($("deckOverlay").style.display==="flex"){$("deckOverlay").style.display="none";blurActive();}
    if($("gachaOverlay").style.display==="flex"){$("gachaOverlay").style.display="none";blurActive();}
+   if($("resultOverlay").style.display==="flex"){reset();blurActive();}
+   if($("adOverlay").style.display==="flex"&&$("adQuit").style.display==="block"){$("adQuit").click();}
  }
 });
 
