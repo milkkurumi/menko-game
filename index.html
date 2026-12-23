@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>メンコ対決 インフレドパガキリミックス</title>
 <meta name="description" content="スマホを振り下ろしてメンコを叩きつけろ！3投でCPU星メンコHP100万を削り切るインフレ対決。">
 <meta property="og:title" content="メンコ対決 インフレドパガキリミックス">
@@ -51,18 +51,22 @@ h1 small{display:block;margin-bottom:1px;font-size:7.5px;letter-spacing:.08em;co
 #cpuHpFill{height:100%;width:100%;background:linear-gradient(90deg,#ef4444,#f59e0b);transition:width .4s ease-out}
 #comboBadge{position:absolute;left:12px;top:46px;z-index:6;display:none;background:linear-gradient(90deg,#f59e0b,#ef4444);color:#fff;font-size:10.5px;font-weight:900;padding:3px 9px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.45)}
 #beastTag{position:absolute;right:12px;bottom:10px;z-index:4;font-size:10px;font-weight:900;color:#fef08a;background:rgba(16,6,10,.68);border:1px solid rgba(242,193,78,.35);border-radius:999px;padding:3px 8px;pointer-events:none}
-.menko{position:absolute;width:clamp(116px,33vw,142px);aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;border:5px solid #fff7ed;box-shadow:0 15px 27px rgba(0,0,0,.55),inset 0 0 0 3px rgba(0,0,0,.20),inset 0 -15px 25px rgba(0,0,0,.27),inset 0 11px 18px rgba(255,255,255,.34);transition:transform .5s cubic-bezier(.18,1.55,.35,1),top .5s cubic-bezier(.18,1.55,.35,1),bottom .5s cubic-bezier(.18,1.55,.35,1),opacity .35s,box-shadow .18s}
+.menko{position:absolute;width:clamp(116px,33vw,142px);aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;border:5px solid #fff7ed;transform-style:preserve-3d;box-shadow:0 7px 0 #78350f,0 18px 28px rgba(0,0,0,.62),inset 0 0 0 3px rgba(0,0,0,.20),inset 0 -15px 25px rgba(0,0,0,.27),inset 0 11px 18px rgba(255,255,255,.34);transition:transform .5s cubic-bezier(.18,1.55,.35,1),top .5s cubic-bezier(.18,1.55,.35,1),bottom .5s cubic-bezier(.18,1.55,.35,1),opacity .35s,box-shadow .18s}
 .menko::before{content:"";position:absolute;inset:9px;border-radius:50%;border:2px dashed rgba(255,255,255,.34);pointer-events:none}
 .menko svg{position:relative;z-index:1}
 .menko span{position:relative;z-index:1;margin-top:2px;padding:1px 9px;border-radius:999px;background:rgba(0,0,0,.28);font-size:11px;letter-spacing:.06em;text-shadow:0 1px 2px rgba(0,0,0,.55)}
-#cpu{left:50%;top:56px;transform:translateX(-50%) rotate(-5deg);background:radial-gradient(circle at 32% 26%,#fef08a,#f97316 48%,#991b1b 90%);color:#fff7ed;z-index:2}
-#player{left:50%;bottom:20px;transform:translateX(-50%) rotate(4deg);background:radial-gradient(circle at 32% 26%,#e0f2fe,#0ea5e9 46%,#1e3a8a 90%);color:#fff;z-index:3}
-#player.auraGold{box-shadow:0 0 24px rgba(250,204,21,.95),0 0 46px rgba(245,158,11,.6),0 15px 27px rgba(0,0,0,.55)}
-#player.auraRainbow{box-shadow:0 0 28px rgba(236,72,153,.95),0 0 54px rgba(56,189,248,.85),0 15px 27px rgba(0,0,0,.55)}
-#player.slam{bottom:calc(50% - 42px);transform:translateX(-50%) scale(1.22) rotate(360deg)}
-#cpu.flySmall{top:20px;transform:translateX(-10%) rotate(180deg) scale(.9)}
-#cpu.fly{top:-100px;transform:translateX(130px) rotate(760deg) scale(.5);opacity:.12}
-#cpu.flip{top:26px;transform:translateX(60px) rotateY(540deg) rotateZ(22deg) scale(.86)}
+#cpu{left:50%;top:56px;transform:translateX(-50%) rotateX(22deg) rotateZ(-5deg);background:radial-gradient(circle at 32% 26%,#fef08a,#f97316 48%,#991b1b 90%);color:#fff7ed;z-index:2}
+#player{left:50%;bottom:20px;transform:translateX(-50%) rotateX(18deg) rotateZ(4deg);background:radial-gradient(circle at 32% 26%,#e0f2fe,#0ea5e9 46%,#1e3a8a 90%);color:#fff;z-index:3}
+#player.auraGold{box-shadow:0 7px 0 #78350f,0 0 24px rgba(250,204,21,.95),0 0 46px rgba(245,158,11,.6),0 18px 28px rgba(0,0,0,.55)}
+#player.auraRainbow{box-shadow:0 7px 0 #78350f,0 0 28px rgba(236,72,153,.95),0 0 54px rgba(56,189,248,.85),0 18px 28px rgba(0,0,0,.55)}
+#player.slam{bottom:calc(50% - 42px);animation:slam3D .34s cubic-bezier(.2,.85,.35,1) forwards}
+@keyframes slam3D{0%{transform:translateX(-50%) translateZ(0) rotateX(18deg) rotateZ(4deg) scale(1)}45%{transform:translateX(-50%) translateZ(95px) rotateX(200deg) rotateY(180deg) rotateZ(200deg) scale(1.32)}100%{transform:translateX(-50%) translateZ(6px) rotateX(24deg) rotateY(360deg) rotateZ(360deg) scale(1.18)}}
+#cpu.flySmall{top:20px;transform:translateX(-10%) rotateX(28deg) rotateZ(180deg) scale(.9)}
+#cpu.fly{top:-100px;transform:translateX(130px) rotateX(40deg) rotateZ(760deg) scale(.5);opacity:.12}
+#cpu.flip{top:26px;transform:translateX(60px) rotateX(20deg) rotateY(540deg) rotateZ(22deg) scale(.86)}
+#shockwave{position:absolute;left:50%;top:48%;width:130px;height:130px;border-radius:50%;border:5px solid #fef08a;box-shadow:0 0 20px #f59e0b,inset 0 0 14px #f472b6;opacity:0;pointer-events:none;z-index:4;transform:translate(-50%,-50%) rotateX(62deg) scale(.2)}
+#shockwave.go{animation:shockA .52s cubic-bezier(.1,.8,.2,1)}
+@keyframes shockA{0%{opacity:.95;transform:translate(-50%,-50%) rotateX(62deg) scale(.25)}100%{opacity:0;transform:translate(-50%,-50%) rotateX(62deg) scale(2.5)}}
 .lines{position:absolute;inset:-45%;opacity:0;pointer-events:none;z-index:4;background:repeating-conic-gradient(from 0deg at 50% 50%,transparent 0 5deg,rgba(255,255,255,.5) 5deg 7deg)}
 .lines.go{animation:linesA .58s ease-out}
 @keyframes linesA{0%{opacity:0;transform:scale(.55)}25%{opacity:.85}100%{opacity:0;transform:scale(1.28) rotate(22deg)}}
@@ -137,7 +141,7 @@ button.secondary{background:#f8fafc;color:#0f172a}button.dark{background:#09090b
 @media (max-width:360px){.wrap{padding-left:10px;padding-right:10px}.pillBtn{padding:5px 6px;font-size:10px}.card.score b{font-size:20px}#sensorBtn,#adBtn{font-size:11.5px;padding-left:6px;padding-right:6px}#beastTag{font-size:9px;right:8px;bottom:6px}}
 @media (max-height:660px){.wrap{padding-top:calc(6px + env(safe-area-inset-top))}.hud{margin:5px 0 4px}.card{padding:4px 4px}.card b{font-size:15px}.card.score b{font-size:20px}.pachi{margin-bottom:5px;padding:4px 8px}.reserve{width:20px;height:20px}.stage{min-height:245px}.menko{width:90px}.menko span{font-size:10px}#cpu{top:42px}#player{bottom:12px}.gaugeArea{margin-top:6px}.gauge{height:14px}button{padding-top:10px;padding-bottom:10px}.safety{margin-top:4px;font-size:10px}}
 @media (orientation:landscape) and (max-height:500px){.wrap{padding-top:4px;padding-bottom:4px}.hud{margin:4px 0}.pachi{margin-bottom:4px}.stage{min-height:224px}.menko{width:74px;border-width:3px}.menko svg{width:42px;height:36px}.menko span{font-size:9px;padding:1px 6px}#cpu{top:36px}#player{bottom:8px}.gaugeArea{margin-top:4px}.controls{position:static}}
-@media (prefers-reduced-motion:reduce){.stage.shake,.stage.shakeBig,#kakutei,#cutin,#overkill,.reserve.pulse,.capsule{animation:none}#flash.go{animation:none;opacity:.15}.lines.go{animation:none}.menko{transition:none}}
+@media (prefers-reduced-motion:reduce){.stage.shake,.stage.shakeBig,#kakutei,#cutin,#overkill,.reserve.pulse,.capsule{animation:none}#flash.go{animation:none;opacity:.15}.lines.go,#shockwave.go,#player.slam{animation:none}.menko{transition:none}}
 </style>
 </head>
 <body>
@@ -162,7 +166,7 @@ button.secondary{background:#f8fafc;color:#0f172a}button.dark{background:#09090b
 <div class="stage" id="stage" tabindex="0" aria-label="メンコ対決ステージ">
 <div class="cpuHp"><span id="cpuHpName">CPU 星メンコ HP</span><div class="cpuHpBar"><div id="cpuHpFill"></div></div><span id="cpuHpText">100%</span></div>
 <div id="comboBadge"></div><div id="beastTag"></div>
-<div id="reach"></div><div id="kakutei">確定</div><div id="overkill"></div><div class="lines" id="lines"></div>
+<div id="reach"></div><div id="kakutei">確定</div><div id="overkill"></div><div id="shockwave"></div><div class="lines" id="lines"></div>
 <div class="menko" id="cpu">
 <svg id="cpuSvg" width="66" height="56" viewBox="0 0 100 86" aria-hidden="true"></svg>
 <span id="cpuName">星メンコ</span></div>
@@ -338,12 +342,13 @@ function rollGacha(randRarity,randItem){
  return list[Math.min(list.length-1,Math.floor(r2*list.length))];
 }
 const AD_CREATIVES=[
- {t:"飲むだけで腕が3本！？<br>インフレドリンクDX",b:"※効果には個人差しかありません",label:"ジョジョ1〜40巻 各100円・合計4,000円を見る（note）",url:"https://note.com/tamanegi_tomato/n/nfdd4c0bb1d95"},
+ {t:"飲むだけで腕が3本！？<br>インフレドリンクDX",b:"※効果には個人差しかありません",label:"ジョジョ1〜40巻 各100円・合計4,000円を見る（note・〜2027/1/5）",url:"https://note.com/tamanegi_tomato/n/nfdd4c0bb1d95",expiresAt:Date.parse("2027-01-05T23:59:59+09:00")},
  {t:"貼るだけで威力100！？<br>ドパガキ湿布",b:"※貼った場所がスースーするだけです",label:"AIエージェント復旧プロンプト3本 ¥300（note有料記事）",url:"https://note.com/tamanegi_tomato/n/nac16a51bbf04"},
  {t:"回すだけで億万長者！？<br>保留玉ルーレット",b:"※当選は夢の中でのみ有効です",label:"復旧プロンプト3本＋実測チェック表 ¥300（BOOTH）",url:"https://moco-museai.booth.pm/items/9485225"},
  {t:"履くだけで跳躍力2倍！？<br>メンコシューズ",b:"※跳ぶのは気持ちだけです",label:"Kindleセール実質負担を計算するツール ¥200（note）",url:"https://note.com/tamanegi_tomato/n/ne2f825e9e511"},
  {t:"見るだけでSSS+！？<br>確定サングラス",b:"※見えるのは確定の文字だけです",label:"AIへの指示出しプロンプト30本 ¥300（note有料記事）",url:"https://note.com/tamanegi_tomato/n/n027ec3f86be4"}];
-function pickAd(lastIdx,rand){let i=Math.floor((rand===undefined?Math.random():rand)*AD_CREATIVES.length);if(AD_CREATIVES.length>1&&i===lastIdx)i=(i+1)%AD_CREATIVES.length;return i;}
+function activeAdCreatives(nowMs){const t=nowMs===undefined?Date.now():nowMs;return AD_CREATIVES.filter(a=>!a.expiresAt||t<=a.expiresAt);}
+function pickAd(lastIdx,rand,nowMs){const list=activeAdCreatives(nowMs);let i=Math.floor((rand===undefined?Math.random():rand)*list.length);if(list.length>1&&i===lastIdx)i=(i+1)%list.length;return i;}
 
 if(typeof document!=="undefined"){
 const $=id=>document.getElementById(id);
@@ -356,7 +361,7 @@ function every(fn,ms){const id=setInterval(fn,ms);timers.add(id);return id;}
 function clearTimer(id){clearTimeout(id);clearInterval(id);timers.delete(id);}
 function clearAllTimers(){for(const id of[...timers])clearTimer(id);}
 
-let state, peakTimer=null, peakA=0, peakSamples=0, emaA=null, sensorOn=false, sensorArmed=true, quietSamples=0, sensorOnAt=0, motionRegistered=false, lastAdIdx=-1, adTimer=null, adResetLast=null, audioCtx=null, countTimer=null, lastTickAt=0;
+let state, peakTimer=null, peakA=0, peakSamples=0, peakJerk=0, prevRaw=null, emaA=null, sensorOn=false, sensorArmed=true, quietSamples=0, sensorOnAt=0, motionRegistered=false, lastAdIdx=-1, adTimer=null, adResetLast=null, audioCtx=null, countTimer=null, lastTickAt=0;
 function blurActive(){try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}catch(e){}}
 function isModalOpen(){return["helpOverlay","deckOverlay","gachaOverlay","adOverlay","resultOverlay"].some(id=>$(id).style.display==="flex");}
 
@@ -455,7 +460,7 @@ function setPower(p){
 }
 function setCracks(tier){const lvl=tier>=4?3:tier>=3?2:tier>=2?1:0;state.crackLevel=Math.max(state.crackLevel,lvl);$("crackOverlay").style.opacity=state.crackLevel?1:0;$("crack1").style.display=state.crackLevel>=1?"block":"none";$("crack2").style.display=state.crackLevel>=2?"block":"none";$("crack3").style.display=state.crackLevel>=3?"block":"none";}
 function clearCracks(){state.crackLevel=0;$("crackOverlay").style.opacity=0;["crack1","crack2","crack3"].forEach(id=>$(id).style.display="none");}
-function clearPeak(){if(peakTimer){clearTimer(peakTimer);peakTimer=null;}peakA=0;peakSamples=0;}
+function clearPeak(){if(peakTimer){clearTimer(peakTimer);peakTimer=null;}peakA=0;peakSamples=0;peakJerk=0;}
 function countUp(from,to){if(countTimer)clearTimer(countTimer);const start=Date.now();countTimer=every(()=>{const r=Math.min(1,(Date.now()-start)/650);$("score").textContent=formatInflation(Math.round(from+(to-from)*r));if(r>=1){clearTimer(countTimer);countTimer=null;}},25);}
 function lampsFx(){document.querySelectorAll(".lamp").forEach((l,i)=>{later(()=>l.classList.add("on"),i*45);later(()=>l.classList.remove("on"),780+i*45);});}
 function particles(tier){
@@ -503,6 +508,7 @@ function doThrow(rawPower,source,aPeak){
    if(navigator.vibrate){if(tier===1)navigator.vibrate(30);else if(tier===2)navigator.vibrate(90);else if(tier===3)navigator.vibrate(140);else if(tier>=4)navigator.vibrate([140,40,220]);}
    if(tier>=3||reached){state.flipped=true;$("cpu").classList.add("flip");}
    else $("cpu").classList.add(tier>=2?"fly":"flySmall");
+   if(tier>=1){$("shockwave").classList.remove("go");void $("shockwave").offsetWidth;$("shockwave").classList.add("go");}
    if(tier>=2)$("stage").classList.add(tier>=4?"shakeBig":"shake");
    if(tier>=3){$("lines").classList.remove("go");void $("lines").offsetWidth;$("lines").classList.add("go");}
    if(tier>=4){$("flash").classList.remove("go");void $("flash").offsetWidth;$("flash").classList.add("go");}
@@ -524,7 +530,7 @@ function doThrow(rawPower,source,aPeak){
  later(()=>{
    state.flipped=false;
    $("player").classList.remove("slam");$("cpu").classList.remove("fly","flySmall","flip");
-   $("stage").classList.remove("shake","shakeBig");$("lines").classList.remove("go");$("flash").classList.remove("go");
+   $("stage").classList.remove("shake","shakeBig");$("lines").classList.remove("go");$("flash").classList.remove("go");$("shockwave").classList.remove("go");
    $("kakutei").style.display="none";$("overkill").style.display="none";$("cutin").style.display="none";$("reach").style.display="none";
    if(state.throwIndex>=3){state.phase="finished";sensorArmed=false;finish();} /* 終了時は非武装維持、reset()で再武装 */
    else{state.phase="idle";$("rank").textContent="";$("damage").textContent="";setPower(0);}
@@ -576,7 +582,7 @@ function finish(){
  if(win)playKyuin();
 }
 function reset(){
- clearAllTimers();countTimer=null;peakTimer=null;peakA=0;peakSamples=0;emaA=null;sensorArmed=true;quietSamples=0;adTimer=null;adResetLast=null;
+ clearAllTimers();countTimer=null;peakTimer=null;peakA=0;peakSamples=0;peakJerk=0;prevRaw=null;emaA=null;sensorArmed=true;quietSamples=0;adTimer=null;adResetLast=null;
  const keepSensor=sensorOn;state=freshState();sensorOn=keepSensor;
  clearCracks();
  [0,1,2].forEach(i=>$("res"+i).classList.remove("gold","rainbow","active","pulse"));$("res0").classList.add("active");
@@ -584,7 +590,7 @@ function reset(){
  $("rank").textContent="";$("damage").textContent="";$("kakutei").style.display="none";$("overkill").style.display="none";$("cutin").style.display="none";$("reach").style.display="none";
  $("copyBtn").textContent="シェア用テキストをコピー";
  $("player").classList.remove("slam","auraGold","auraRainbow");$("cpu").classList.remove("fly","flySmall","flip");
- $("stage").classList.remove("shake","shakeBig");$("lines").classList.remove("go");$("flash").classList.remove("go");
+ $("stage").classList.remove("shake","shakeBig");$("lines").classList.remove("go");$("flash").classList.remove("go");$("shockwave").classList.remove("go");
  document.querySelectorAll(".lamp").forEach(l=>l.classList.remove("on"));
  renderStageActors(100);
  setPower(0);$("powerText").textContent=sensorOn?"スマホをしっかり握って振り下ろせ！":"センサーONでスマホを振り下ろす";updateHud();
@@ -661,7 +667,7 @@ $("gachaOverlay").addEventListener("click",e=>{if(e.target===$("gachaOverlay")){
 $("adBtn").addEventListener("click",()=>{
  if(state.phase!=="idle"||state.throwIndex>=3||state.score>=currentBoss().hp||state.boost||state.adUsed[state.throwIndex])return;
  clearPeak();ensureAudio();state.phase="ad";updateHud();blurActive();
- lastAdIdx=pickAd(lastAdIdx);const ad=AD_CREATIVES[lastAdIdx];
+ const list=activeAdCreatives();lastAdIdx=pickAd(lastAdIdx);const ad=list[lastAdIdx]||AD_CREATIVES[1];
  $("adTitle").innerHTML=ad.t;$("adBody").textContent=ad.b;$("adLink").href=ad.url;$("adLink").textContent=ad.label;
  $("adOverlay").style.display="flex";$("adQuit").style.display="none";
  let remain=5000,last=Date.now(),shownQuit=false;
@@ -708,6 +714,7 @@ function isValidSlamSample(e){
 function onMotion(e){
  if(!sensorOn)return;
  const raw=rawAccel(e);if(raw===null)return;
+ const jerk=prevRaw===null?raw:raw-prevRaw;prevRaw=raw;
  emaA=ema(emaA,raw,0.6);
  if(DEBUG)$("debug").textContent="raw="+raw.toFixed(1)+" a="+emaA.toFixed(1)+" a_peak="+peakA.toFixed(1)+" armed="+sensorArmed+" phase="+state.phase;
  if(state.phase!=="idle"||isModalOpen())return;
@@ -723,11 +730,11 @@ function onMotion(e){
  }
  if(emaA>10){const liveP=powerFromA(Math.max(emaA,18));setPower(liveP);playChargeTick(liveP);}
  if(emaA>=18&&isValidSlamSample(e)){
-   peakSamples++;if(emaA>peakA)peakA=emaA;
+   peakSamples++;if(emaA>peakA)peakA=emaA;if(jerk>peakJerk)peakJerk=jerk;
    if(!peakTimer){
      peakTimer=later(()=>{
-       const fireA=peakA,samples=peakSamples;peakA=0;peakSamples=0;peakTimer=null;
-       if(state.phase==="idle"&&!isModalOpen()&&sensorArmed&&samples>=2)doThrow(powerFromA(fireA),"sensor",fireA);
+       const fireA=peakA,samples=peakSamples,j=peakJerk;peakA=0;peakSamples=0;peakJerk=0;peakTimer=null;
+       if(state.phase==="idle"&&!isModalOpen()&&sensorArmed&&samples>=2&&(samples>=3||j>=6))doThrow(powerFromA(fireA),"sensor",fireA);
      },180);
    }
  }
@@ -737,13 +744,13 @@ if(!sensorSupported()){$("sensorBtn").textContent="📱 センサー非対応";$
 $("sensorBtn").addEventListener("click",()=>{
  ensureAudio();blurActive();
  if(sensorOn){
-   sensorOn=false;emaA=null;sensorArmed=true;quietSamples=0;clearPeak();
+   sensorOn=false;emaA=null;prevRaw=null;sensorArmed=true;quietSamples=0;clearPeak();
    $("sensorBtn").textContent="📱 センサーOFF";setPower(0);
    $("powerText").textContent="センサーOFF中。ONにして振り下ろす";return;
  }
  const enable=()=>{
    if(!motionRegistered){window.addEventListener("devicemotion",onMotion);motionRegistered=true;}
-   sensorOn=true;sensorArmed=true;quietSamples=0;sensorOnAt=Date.now();emaA=null;
+   sensorOn=true;sensorArmed=true;quietSamples=0;sensorOnAt=Date.now();emaA=null;prevRaw=null;
    $("sensorBtn").textContent="✅ センサーON（タップでOFF）";
    $("powerText").textContent="スマホをしっかり握って振り下ろせ！";
  };
@@ -757,10 +764,10 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&adResetLa
 window.addEventListener("keydown",e=>{
  if(e.code==="Escape"){
    if($("helpOverlay").style.display==="flex"){$("helpOverlay").style.display="none";blurActive();}
-   if($("deckOverlay").style.display==="flex"){$("deckOverlay").style.display="none";blurActive();}
-   if($("gachaOverlay").style.display==="flex"){$("gachaOverlay").style.display="none";blurActive();}
-   if($("resultOverlay").style.display==="flex"){reset();blurActive();}
-   if($("adOverlay").style.display==="flex"&&$("adQuit").style.display==="block"){$("adQuit").click();}
+   else if($("deckOverlay").style.display==="flex"){$("deckOverlay").style.display="none";blurActive();}
+   else if($("gachaOverlay").style.display==="flex"){$("gachaOverlay").style.display="none";blurActive();}
+   else if($("adOverlay").style.display==="flex"){if($("adQuit").style.display==="block")$("adQuit").click();}
+   else if($("resultOverlay").style.display==="flex"){reset();blurActive();}
  }
 });
 
@@ -780,7 +787,7 @@ $("retryBtn").addEventListener("click",()=>{reset();blurActive();});
 renderStageActors(100);
 updateHud();
 /* テスト用公開 */
-window.__MENKO__={get state(){return state;},get profile(){return profile;},get sensorOn(){return sensorOn;},get sensorArmed(){return sensorArmed;},doThrow,reset,doGacha,onMotion,isValidSlamSample,timers,powerFromA,rankFor,tierFor,damageFor,calcDamage,calcCount,getSynergy,comboMultFor,rollGacha,menkoCount,formatInflation,rawAccel,sensorSupported};
+window.__MENKO__={get state(){return state;},get profile(){return profile;},get sensorOn(){return sensorOn;},get sensorArmed(){return sensorArmed;},doThrow,reset,doGacha,onMotion,isValidSlamSample,activeAdCreatives,timers,powerFromA,rankFor,tierFor,damageFor,calcDamage,calcCount,getSynergy,comboMultFor,rollGacha,menkoCount,formatInflation,rawAccel,sensorSupported};
 }
 </script>
 </body>

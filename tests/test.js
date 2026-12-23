@@ -17,7 +17,7 @@ new vm.Script(scriptCode, { filename: "index.html" });
 // 2. Pure function tests (SPEC §14 + expansion features)
 const pureFactory = new Function(
   scriptCode +
-    "; return {CPU_MAX_HP,clamp,powerFromA,ema,rankFor,tierFor,baseCount,menkoCount,damageFor,calcDamage,calcCount,getSynergy,comboMultFor,rollGacha,titleFor,tauntFor,gFromA,formatNum,formatInflation,AD_CREATIVES,pickAd};"
+    "; return {CPU_MAX_HP,clamp,powerFromA,ema,rankFor,tierFor,baseCount,menkoCount,damageFor,calcDamage,calcCount,getSynergy,comboMultFor,rollGacha,titleFor,tauntFor,gFromA,formatNum,formatInflation,AD_CREATIVES,activeAdCreatives,pickAd};"
 );
 const pure = pureFactory();
 
@@ -87,6 +87,10 @@ for (let last = 0; last < pure.AD_CREATIVES.length; last++) {
   assert.notStrictEqual(pure.pickAd(last, last / pure.AD_CREATIVES.length), last);
 }
 
+assert.strictEqual(pure.activeAdCreatives(Date.parse("2027-01-04T12:00:00+09:00")).length, 5);
+assert.strictEqual(pure.activeAdCreatives(Date.parse("2027-01-06T00:00:00+09:00")).length, 4);
+assert(!html.includes("user-scalable=no"), "viewport must not disable pinch zoom");
+
 assert(html.includes("PR・アフィリエイトリンクを含みます"));
 assert(html.includes("クリック強制なし"));
 assert(html.includes('property="og:image" content="https://milkkurumi.github.io/menko-game/og.png"'));
@@ -149,7 +153,7 @@ function makeDomSandbox() {
     "debug", "throwNum", "inflation", "cpuHpName", "cpuHpFill", "cpuHpText", "adBtn",
     "res0", "res1", "res2", "reach", "powerFill", "powerText", "crackOverlay",
     "crack1", "crack2", "crack3", "score", "stage", "player", "playerSvg", "playerName",
-    "cpu", "cpuSvg", "cpuName", "lines", "flash", "rank", "damage", "kakutei", "overkill",
+    "cpu", "cpuSvg", "cpuName", "shockwave", "lines", "flash", "rank", "damage", "kakutei", "overkill",
     "cutin", "comboBadge", "beastTag", "medalBadge", "finalOutcome", "newRecord", "finalTitle",
     "finalText", "shareText", "resultOverlay", "deckOverlay", "deckBtn", "deckClose",
     "menkoGrid", "beastGrid", "bossGrid", "synergyPreview", "gachaOverlay", "gachaBtn",
@@ -331,5 +335,22 @@ assert.strictEqual(dom.api.timers.size, 0);
 assert.strictEqual(dom.api.state.phase, "idle");
 assert.strictEqual(dom.api.state.combo, 0);
 assert.strictEqual(dom.api.sensorArmed, true);
+
+// Multi-overlay Escape closes ONLY topmost modal without chaining to resultOverlay reset()
+dom.el("resultOverlay").style.display = "flex";
+dom.el("helpOverlay").style.display = "flex";
+dom.dispatchWin("keydown", { code: "Escape" });
+assert.strictEqual(dom.el("helpOverlay").style.display, "none");
+assert.strictEqual(dom.el("resultOverlay").style.display, "flex", "resultOverlay must NOT reset when helpOverlay was on top");
+dom.el("resultOverlay").style.display = "none";
+
+// Gentle 2-sample wind-up (low jerk < 6) must NOT fire at 180ms
+dom.api.reset();
+dom.advanceBy(700);
+dom.api.onMotion({ acceleration: { x: 0, y: -17, z: 0 } });
+dom.api.onMotion({ acceleration: { x: 0, y: -20, z: 0 } });
+dom.api.onMotion({ acceleration: { x: 0, y: -21, z: 0 } });
+dom.advanceBy(200);
+assert.strictEqual(dom.api.state.phase, "idle", "Gentle wind-up must not fire at 180ms");
 
 console.log("All unit and DOM-stub tests passed!");
