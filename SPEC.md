@@ -168,7 +168,7 @@
 - シェア文自動生成: 勝敗、ランク、称号、合計ダメージ（圧縮表記）、メンコ合計枚数、最大 G（センサー投げがある場合のみ）、ハッシュタグ #メンコ対決 #インフレドパガキ。数値は実プレイ結果のみ、捏造禁止。
 - コピーボタン（Clipboard API、失敗時は選択＋execCommand フォールバック、失敗時は失敗文言を表示し「コピーしました」と嘘をつかない、リトライで文言リセット）。
 - X シェアボタン（twitter intent、自動投稿はしない）。
-- **OGP 必須**: `og:title`／`og:description`／`og:image`（絶対 URL）／`twitter:card=summary_large_image` を head に入れる。OGP 画像は `https://moco-museai.github.io/menko-game/og.png`（実URL）を維持する。
+- **OGP 必須**: `og:title`／`og:description`／`og:image`（絶対 URL）／`twitter:card=summary_large_image` を head に入れる。OGP 画像は `https://milkkurumi.github.io/menko-game/og.png`（実URL）を維持する。
 - **自己ベストは localStorage のみ**: 最高合計ダメージ、最高ランク、WIN 数、プレイ数を保存し結果画面に表示。読み書きは try/catch で囲み、使えない環境（プライベートモード等）では黙って無効化する。個人情報は保存しない。
 - **計測・ランキングなし**: アナリティクス、プレイ数集計、オンラインランキングは入れない。
 - **外部通信の定義**: 実行時に外部へ通信しない。`fetch`／XHR／beacon／WebSocket／外部フォント／CDN／広告 SDK はすべて禁止。例外はユーザーが明示的に押した X シェア（intent リンク遷移）と CM のアフィリエイトリンク遷移（§8、別タブ）のみ。リンク先ページの計測・Cookie 等は遷移先の規約に従う。OGP 画像取得はクローラ側の動作であり実行時通信に含めない。
